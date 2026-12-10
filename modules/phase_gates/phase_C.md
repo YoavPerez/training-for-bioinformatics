@@ -1,6 +1,6 @@
-# Phase gate C — Mapping core (modules 4, 4b, 5, 6)
+# Phase gate C — Mapping core (modules 4, 4b, 5, 6, 6b)
 
-Closed-book, 50 minutes. Score yourself with `phase_C_answers.md`.
+Closed-book, 55 minutes. Score yourself with `phase_C_answers.md`.
 
 **PC-01.** Derive the Jacobian row of a point-to-plane residual with respect to a left rotation perturbation w.
 
@@ -24,8 +24,12 @@ Closed-book, 50 minutes. Score yourself with `phase_C_answers.md`.
 
 **PC-11.** Your ablation shows loop closure reducing ATE from 2.1 m to 1.9 m with overlapping CIs. How do you report it?
 
-**PC-12.** Bridge: sequence-based place recognition (SeqSLAM-style) vs single-scan Scan Context: what does the alignment of descriptor sequences buy you, in the terms you would use for read alignment?
+**PC-12.** Bridge: instead of matching one scan's descriptor, you could match a sequence of 20 consecutive descriptors against the map's sequence. In read-alignment terms, what does that buy you, and what does it cost?
 
 **PC-13.** On your LiDAR overlay, points sit a few pixels off the edges they belong to. How do you tell an extrinsic *rotation* error from a *translation* error by looking at near and far objects?
 
 **PC-14.** Each two-view step of monocular VO has its own unknown scale. What keeps the scale consistent from step to step in a camera-only system, and what would a LiDAR or an IMU provide instead?
+
+**PC-15.** A colleague reports 98 % recall@1 for a learned place-recognition network, trained and tested on a random split of the scans of one drive. What do you ask before believing it?
+
+**PC-16.** Scan Context, a learned descriptor and your loop-closure back-end: if the learned descriptor gives more correct candidates but also a few more wrong ones, which parts of the pipeline from modules 6 and 6b decide whether the map gets better?

@@ -36,11 +36,11 @@ The sample drive includes the grayscale stereo pair (`image_00`, `image_01`, rec
 
 ### Assignment
 1. **Camera model (C++).** Implement `project`, `unproject` and `projectCloud` in [`pipeline/src/vision/camera.cpp`](../../pipeline/src/vision/camera.cpp) against `pipeline/include/slam/vision/camera.hpp`.
-2. **LiDAR on the image.** Complete `overlay` in [`starter/lidar_on_image.py`](starter/lidar_on_image.py). It runs the provided `project_lidar` tool (your C++ code) and draws the scan on the image, coloured by depth. Make overlays for three frames, then one with a deliberately wrong calibration (e.g. leave out `R_rect_00`, or invert the extrinsic) and compare.
+2. **LiDAR on the image.** Complete `overlay` in [`starter/lidar_on_image.py`](starter/lidar_on_image.py). It runs the provided `project_lidar` tool (your C++ code) and draws the scan on the image, coloured by depth. Make overlays for three frames, then two with a deliberately wrong calibration: leave out `R_rect_00`, and invert the extrinsic. *Predict first:* for each broken version, write down how far (in pixels) and in which way the points will move, and whether near and far points move by the same amount. Then compare.
 3. **Two-view geometry (numpy).** Implement `normalize_points`, `eight_point`, `essential_from_fundamental`, `triangulate_dlt` and `reprojection_errors` in [`pipeline/python/slampipe/vision.py`](../../pipeline/python/slampipe/vision.py). Do not call OpenCV there. Then compare your `eight_point` with `cv2.findFundamentalMat(..., cv2.FM_8POINT)` on real matches.
-4. **Two-frame visual odometry.** Complete `match_features`, `relative_pose` and `main` in [`starter/mono_vo.py`](starter/mono_vo.py) (ORB, ratio test, essential matrix with RANSAC, `recoverPose`). Run it on the sample and on a full drive. Plot the per-step rotation and translation-direction errors against ground truth, and the trajectory (scaled with the ground-truth step length) against `gt.tum` with the [evo](https://github.com/MichaelGrupp/evo) command line (`evo_ape tum gt.tum vo.tum -a`).
+4. **Two-frame visual odometry.** Complete `match_features`, `relative_pose` and `main` in [`starter/mono_vo.py`](starter/mono_vo.py) (ORB, ratio test, essential matrix with RANSAC, `recoverPose`). Run it on the sample and on a full drive. *Predict first:* will the per-step rotation error or the translation-direction error be relatively worse, and why? Plot the per-step rotation and translation-direction errors against ground truth, and the trajectory (scaled with the ground-truth step length) against `gt.tum` with the [evo](https://github.com/MichaelGrupp/evo) command line (`evo_ape tum gt.tum vo.tum -a`).
 5. **Bundle adjustment.** Complete `ba_residuals` and `refine` in [`starter/two_view_ba.py`](starter/two_view_ba.py). Run it on at least five frame pairs, including your worst VO step, and report the reprojection RMS and the pose errors before and after.
-6. **Stereo (metric scale).** Complete `stereo_matches` and `stereo_depth` in [`starter/stereo_depth.py`](starter/stereo_depth.py): match camera 0 with camera 1 (the rectified pair, same row), triangulate with your `triangulate_dlt`, and compare each depth with the LiDAR at the same pixel (`lidar_depth_at` is provided). Plot the depth error against depth and explain its shape.
+6. **Stereo (metric scale).** Complete `stereo_matches` and `stereo_depth` in [`starter/stereo_depth.py`](starter/stereo_depth.py): match camera 0 with camera 1 (the rectified pair, same row), triangulate with your `triangulate_dlt`, and compare each depth with the LiDAR at the same pixel (`lidar_depth_at` is provided). Before you run it, sketch the depth error you expect against depth from the stereo geometry (f, baseline, a matching error of about half a pixel). Then plot the measured depth error against depth and compare it with your sketch.
 
 ### C++ focus: a lean projection loop
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) — docs — "Per: Performance", "F.call: Parameter passing"
@@ -50,10 +50,10 @@ Task: `projectCloud` runs on every scan (about 120 000 points). It must not copy
 
 ### Deliverables
 - [ ] Camera model and `vision.py` merged through PR review
-- [ ] LiDAR overlays (three frames + one wrong calibration), with one sentence each on what you see
+- [ ] LiDAR overlays (three frames + two wrong calibrations), with your prediction and one sentence each on what you see
 - [ ] VO error plots and trajectory plot (sample + one full drive); your `eight_point` vs OpenCV on the same matches
 - [ ] Bundle-adjustment table (≥ 5 pairs, incl. the worst VO step)
-- [ ] Stereo-vs-LiDAR depth error plot (error against depth, ≥ 4 frames)
+- [ ] Stereo-vs-LiDAR depth error plot (error against depth, ≥ 4 frames) with your predicted curve on it
 
 ### Acceptance criteria
 - Tests in `tests/` pass in CI (`python tools/module_tests.py m4b`): C++ `ctest --test-dir build -L '^m4b$'` and pytest.

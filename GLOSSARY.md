@@ -20,6 +20,8 @@ Many tools in this program are ones you already use under another name. Each row
 | Aligning a circular sequence at its best rotation | Scan Context column shift: the yaw that best aligns two descriptors | m6 | `scan_context_paper` (Section III-B "Similarity Score") |
 | Multiple testing, false discoveries | False loop closures; robust kernels and geometric verification | m6 | `stachniss_robust_ls` |
 | Technical vs biological replicates | Simulation seeds (`prepare --seed`) vs different drives | m6 | module 6 README, assignment 5 |
+| Splitting train/test by patient or by chromosome, so related samples never straddle the split | Splitting by drive (or area), never by random scans: neighbouring scans are near duplicates | m6b | `leakage_paper` (Section 2.4) |
+| Cell or sequence embeddings where similar samples sit close (e.g. contrastive single-cell embeddings) | Metric learning: a place-recognition embedding trained with the triplet loss | m6b | `facenet_paper` (Section 3.1) |
 | Snakemake / Nextflow workflow | Argo Workflows DAG on Kubernetes | m7 | `argo_docs` |
 
 ## Terms you had to look up

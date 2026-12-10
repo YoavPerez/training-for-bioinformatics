@@ -26,7 +26,11 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M2-R08.** For a 3-D position error with a consistent filter, what value should the NEES average to?
 
-**M2-R09.** Name the three passes of Keshav's reading method and what you decide at the end of the first pass.
+**M2-R09.** Keshav's first pass over a paper takes 5–10 minutes. What decision is it for, and why make that decision before reading the whole paper?
+
+**M2-R10.** The EKF linearizes the motion and measurement models once per step. Describe a situation where that is a poor approximation, and name one filter family that handles it better.
+
+**M2-R11.** Your GNSS/INS filter receives only position fixes. While the car drives straight at constant speed, which part of the state becomes poorly observable, and what makes it observable again?
 
 ## Self-check 2 — Apply
 

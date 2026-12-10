@@ -20,11 +20,13 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M0-R05.** Name one difference between the Hamilton and the JPL quaternion conventions.
 
-**M0-R06.** Eigen's `Quaterniond(w, x, y, z)` constructor takes the scalar first. In what order does `coeffs()` store the four values in memory?
+**M0-R06.** Why must `CONVENTIONS.md` state the quaternion storage order explicitly? Give one place in this stack where two tools disagree about it, and what the bug looks like.
 
-**M0-R07.** In the KITTI OXTS data, in which units are latitude/longitude given, and in which units are roll/pitch/yaw given?
+**M0-R07.** The KITTI OXTS records mix units (latitude/longitude vs roll/pitch/yaw). Where in the pipeline should unit conversion happen, and why only there?
 
-**M0-R08.** Which git command shows you which lines of a file were last changed by which commit?
+**M0-R08.** A test that passed last week fails today, and 40 commits landed in between. Which git workflow finds the offending commit, and what does it need from you?
+
+**M0-R09.** Odometry is smooth but drifts; GNSS does not drift but is noisy and can drop out. In one or two sentences, what does the pipeline you build in this program produce that neither gives alone?
 
 ## Self-check 2 — Apply
 

@@ -20,7 +20,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M0B-R05.** When do you return `std::optional<T>` and when do you throw an exception?
 
-**M0B-R06.** What is the complexity of `std::lower_bound` on a sorted `std::vector`, and what does it return?
+**M0B-R06.** You store time-stamped sensor samples and look them up by time. Why is a sorted `std::vector` with `std::lower_bound` usually a better choice than a `std::map`, and when would the map win?
 
 **M0B-R07.** Why does Eigen recommend `Eigen::Ref<const Eigen::MatrixXd>` (or templates) over `const Eigen::MatrixXd&` for function parameters that should accept blocks?
 

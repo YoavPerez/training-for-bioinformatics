@@ -4,7 +4,7 @@
 ## Goal
 Build a back-end that fuses LiDAR odometry, IMU and GNSS in a factor graph, starting from an approved design doc, and compare it with the module 2 filter.
 
-**Builds on:** ICP (module 4), the ESKF and its noise models (modules 2–3), transforms and GNSS in ENU (module 1). **Used by:** module 6 adds loop factors to your graph; modules 7–8 run the full pipeline you finish here.
+**Builds on:** ICP (module 4), the ESKF and its noise models (modules 2–3), transforms and GNSS in ENU (module 1), and bundle adjustment with its gauge (module 4b): a pose graph is the same kind of least-squares problem. **Used by:** module 6 adds loop factors to your graph; modules 7–8 run the full pipeline you finish here.
 
 ---
 
@@ -12,7 +12,7 @@ Build a back-end that fuses LiDAR odometry, IMU and GNSS in a factor graph, star
 
 ### Learn from
 - [GTSAM — Factor Graphs and GTSAM: A Hands-on Introduction](https://gtsam.org/tutorials/intro.html) — docs — sections 1 "Factor Graphs", 2 "Modeling Robot Motion", 3 "Robot Localization", 4 "PoseSLAM"
-- [Dellaert & Kaess — Factor Graphs for Robot Perception](https://www.cs.cmu.edu/~kaess/pub/Dellaert17fnt.pdf) — book (free PDF) — Ch. 1 "Introduction", Ch. 2 "Smoothing and Mapping", Ch. 6 "Optimization on Manifolds"
+- [Dellaert & Kaess — Factor Graphs for Robot Perception](https://www.cs.cmu.edu/~kaess/pub/Dellaert17fnt.pdf) — book (free PDF) — Ch. 1 "Introduction", Ch. 2 "Smoothing and Mapping", Ch. 3 "Exploiting Sparsity" (skim: why the problem stays sparse), Ch. 6 "Optimization on Manifolds"
 - [Graph-based SLAM using Pose Graphs (Cyrill Stachniss)](https://www.youtube.com/watch?v=uHbRKvD8TWg) — video — whole lecture
 - [Forster et al. — On-Manifold Preintegration](https://arxiv.org/abs/1512.02363) — paper — Section V "IMU Model and Motion Integration", Section VI "IMU Preintegration on Manifold"
 - [GTSAM — ImuFactor documentation](https://borglab.github.io/gtsam/imufactor/) — docs — whole page
@@ -37,7 +37,7 @@ Answer the Readiness part of [`quiz/self_check.md`](quiz/self_check.md) before w
 3. **Pose graph.** Implement `addOdometry`, `addGnss`, `addImu` and `optimize` in [`pipeline/src/backend/graph_builder.cpp`](../../pipeline/src/backend/graph_builder.cpp) (`addPrior` is a worked example). `addLoop` belongs to module 6.
 4. **End to end.** Run `run_pipeline` (provided app, [`pipeline/apps/run_pipeline.cpp`](../../pipeline/apps/run_pipeline.cpp)) on at least two full drives (`data/README.md` suggests 0027 and 0018). The odometry noise and the keyframe policy from your design doc are flags (`--odom-sigma`, `--keyframe-dist`; see the usage comment at the top of the file). The app is provided but yours to change: the prior, the IMU noise and the LiDAR-to-body conversion are in its code. Record what you changed, and why, in the PR.
 5. **Evaluation.** Implement `ate_errors` and `bootstrap_ci` in [`pipeline/python/slampipe/evaluation.py`](../../pipeline/python/slampipe/evaluation.py) on top of evo (time association, SE(3) alignment, APE; percentile bootstrap). `rpe_errors` belongs to module 6.
-6. **Compare.** Complete [`starter/run_and_compare.py`](starter/run_and_compare.py): odometry only, + GNSS, + GNSS + IMU, and the module 2 ESKF, evaluated against the OXTS ground truth.
+6. **Compare.** Complete [`starter/run_and_compare.py`](starter/run_and_compare.py): odometry only, + GNSS, + GNSS + IMU, and the module 2 ESKF, evaluated against the OXTS ground truth. *Predict first:* write down the ranking you expect by ATE RMSE on each drive, and which differences you expect to be within the confidence intervals, before you run. Explain each place where you were wrong.
 
 ### C++ focus: API design and ownership
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) — docs — "I: Interfaces" (I.27 Pimpl), "R: Resource management"
@@ -48,7 +48,7 @@ Task: `graph_builder.hpp` hides every GTSAM type behind a `std::unique_ptr<Impl>
 ### Deliverables
 - [ ] Approved design doc (merged before the back-end code)
 - [ ] Odometry, graph builder, `ate_errors` and `bootstrap_ci` merged through PR review
-- [ ] Comparison table and trajectory plots on two sequences
+- [ ] Comparison table and trajectory plots on two sequences, with your predicted ranking
 
 ### Acceptance criteria
 - Tests in `tests/` pass in CI (`python tools/module_tests.py m5`). The sample-drive ATE thresholds come from a reference run (see `tests/test_m5.py`).

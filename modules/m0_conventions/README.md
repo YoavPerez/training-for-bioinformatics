@@ -12,12 +12,13 @@ Calibrate where you start, and agree on the conventions (frames, rotations, unit
 
 ### Learn from
 - [`GLOSSARY.md`](../../GLOSSARY.md) — the "Coming from bioinformatics" table: which SLAM tools you already know under another name. Come back to it in every module.
-- [MIT Missing Semester (2020)](https://missing.csail.mit.edu/2020/) — course — lectures 1 "Course Overview + The Shell", 6 "Version Control (Git)", 7 "Debugging and Profiling"
+- [MIT Missing Semester (2020)](https://missing.csail.mit.edu/2020/) — course — lectures 1 "Course Overview + The Shell", 6 "Version Control (Git)", 7 "Debugging and Profiling", 8 "Metaprogramming" (build systems and dependency pinning: why the dev image pins versions)
 - [3Blue1Brown — Essence of linear algebra](https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab) — video — chapters 3–6, 13, 14 (after the diagnostic quiz, which calibrates what you already know)
 - [KITTI raw data](https://www.cvlibs.net/datasets/kitti/raw_data.php) — dataset docs — the devkit readme's "Coordinate Systems" section (axes of the IMU, velodyne and cameras) and the OXTS field list (units)
 - [ESA Navipedia — Transformations between ECEF and ENU coordinates](https://gssc.esa.int/navipedia/index.php/Transformations_between_ECEF_and_ENU_coordinates) — docs — what a local ENU frame is
 - [Introduction to SLAM (Cyrill Stachniss)](https://www.youtube.com/watch?v=0I30M6yTklo) — video — the difference between drifting odometry and a globally consistent map
-- [Solà — Quaternion kinematics for the ESKF](https://arxiv.org/abs/1711.02508) — paper — Section 3 "Quaternion conventions" only
+- [Solà — Quaternion kinematics for the ESKF](https://arxiv.org/abs/1711.02508) — paper — skim Section 1 (what a quaternion is, and how a unit quaternion encodes an axis and an angle), then Section 3 "Quaternion conventions". Module 1 teaches the rest.
+- [Modern Robotics (Lynch & Park)](https://hades.mech.northwestern.edu/index.php/Modern_Robotics) — book — Section 3.3.1 only: what a homogeneous transform is, how two compose, and how one is inverted (module 1 covers the whole chapter)
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) — docs — "R: Resource management", "F.call: Parameter passing" (reference for code review)
 - [Eigen quick reference](https://eigen.tuxfamily.org/dox/group__QuickRefPage.html) — docs — matrix types, coefficient access, geometry
 
@@ -31,12 +32,13 @@ Calibrate where you start, and agree on the conventions (frames, rotations, unit
 1. **Conventions.** Complete [`CONVENTIONS.md`](../../CONVENTIONS.md) together with your mentor: frame names, `T_a_b` meaning and composition rule, quaternion convention (Hamilton/JPL) and storage order, units, timestamp source and epoch, geodesy choices. Every blank (`______`) must be filled, and the status must be marked as reviewed.
 2. **Environment.** Build the dev container (`infra/docker/Dockerfile`, or *Reopen in Container*), fetch the sample (`python data/download.py --sample`) and build the pipeline (see the top-level README).
 3. **Replay.** Complete `summarize()` and `main()` in [`starter/replay.py`](starter/replay.py): replay the sample drive and report the number of scans, the duration, and the distance travelled (from the OXTS forward velocity). Plot speed over time.
+   *Predict first* (write it in the PR before you run anything): from the KITTI sensor rates, how many scans do you expect in a drive of about 8 s? Would you expect the OXTS and velodyne timestamps of the same frame index to be identical? If your numbers disagree with your predictions, find out which assumption was wrong.
 4. Run `bash modules/m0_conventions/tests/check_container.sh` once on your machine to check the image builds and loads the sample.
 
 ### Deliverables
 - [ ] Diagnostic quiz handed to mentor
 - [ ] `CONVENTIONS.md` completed and reviewed (PR)
-- [ ] `starter/replay.py` completed, with the speed plot attached to the PR
+- [ ] `starter/replay.py` completed, with the speed plot attached to the PR, and your predictions next to the results
 
 ### Acceptance criteria
 - Tests in `tests/` pass in CI (`python tools/module_tests.py m0`).

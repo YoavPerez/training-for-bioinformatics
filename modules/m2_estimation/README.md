@@ -20,7 +20,7 @@ Understand estimation as probabilistic inference, implement nonlinear least squa
 - [Ceres Solver tutorial](http://ceres-solver.org/nnls_tutorial.html) — docs — "Hello World!", "Curve Fitting", "Robust Curve Fitting" (to compare the C++ API with what you build)
 - [Keshav — How to Read a Paper](http://ccr.sigcomm.org/online/files/p83-keshavA.pdf) — paper — Section 2 "The three-pass approach"
 
-Optional: [Kalman Filter — 5 Minutes with Cyrill](https://www.youtube.com/watch?v=o_HW6GnLqvg), [Bayes Filter — 5 Minutes with Cyrill](https://www.youtube.com/watch?v=oUq0a8jHSQg), [Least Squares — An Informal Introduction](https://www.youtube.com/watch?v=r2cyMQ5NB1o).
+Optional: [Labbe](https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python) 10-Unscented-Kalman-Filter and 12-Particle-Filters (what to use when one linearization per step is not good enough); [Kalman Filter — 5 Minutes with Cyrill](https://www.youtube.com/watch?v=o_HW6GnLqvg), [Bayes Filter — 5 Minutes with Cyrill](https://www.youtube.com/watch?v=oUq0a8jHSQg), [Least Squares — An Informal Introduction](https://www.youtube.com/watch?v=r2cyMQ5NB1o).
 
 ## Segment 2 — Self-check 1: Readiness
 Answer the Readiness part of [`quiz/self_check.md`](quiz/self_check.md) before coding, then grade yourself.
@@ -28,11 +28,12 @@ Answer the Readiness part of [`quiz/self_check.md`](quiz/self_check.md) before c
 ## Segment 3 — Build
 
 ### Assignment
-1. **Gauss-Newton.** Implement `gauss_newton` in [`pipeline/python/slampipe/optim.py`](../../pipeline/python/slampipe/optim.py). Complete the notebook [`starter/gauss_newton.ipynb`](starter/gauss_newton.ipynb): fit the model by hand, compare with SciPy (and optionally Ceres), and try a poor initial guess.
+1. **Gauss-Newton.** Implement `gauss_newton` in [`pipeline/python/slampipe/optim.py`](../../pipeline/python/slampipe/optim.py). Complete the notebook [`starter/gauss_newton.ipynb`](starter/gauss_newton.ipynb): fit the model by hand, compare with SciPy (and optionally Ceres), and try a poor initial guess. The notebook asks you to predict each outcome before you run the cell: write the prediction down, then explain any surprise.
 2. **2-D ES-EKF.** Implement `predict` and `update_position` in [`starter/eskf_2d.py`](starter/eskf_2d.py).
 3. **3-D ES-EKF.** Implement `Eskf::predict` and `Eskf::updatePosition` in [`pipeline/src/estimation/eskf.cpp`](../../pipeline/src/estimation/eskf.cpp). The error-state ordering and the noise units are fixed in the header.
 4. **Real data.** Prepare a full drive (`python -m slampipe.prepare …`, see `data/README.md`) and run `eskf_run` on it.
-5. **Outage experiment.** Complete [`starter/outage_experiment.py`](starter/outage_experiment.py). Drop GNSS for 30–60 s on a full drive, and plot the horizontal error and the 3σ bound over time, with and without the outage.
+5. **Outage experiment.** Complete [`starter/outage_experiment.py`](starter/outage_experiment.py). On the drive you prepared in item 4 (0027 unless your mentor picks another), drop GNSS for 40 s with `--outage 60 100`, then once more for 40 s over a window that contains a turn (find one in your module 1 ENU plot). Plot the horizontal error and the 3σ bound over time, with and without the outage.
+   *Predict first* (in the PR, before running): the shape of the error growth during the outage (linear, quadratic, cubic?), its size after 40 s, and whether the turn makes it better or worse. Then explain where you were wrong.
 6. **Paper summary.** Write your first one-page summary with [`templates/paper_summary.md`](../../templates/paper_summary.md). Use one of the module's papers or one your mentor suggests, and present it at paper club.
 
 ### C++ focus: class design and numerical hygiene
@@ -44,7 +45,7 @@ Task: write the invariants of `Eskf` in its header (covariance symmetric positiv
 ### Deliverables
 - [ ] `optim.py`, `eskf_2d.py`, `eskf.cpp` merged through PR review
 - [ ] Executed notebook with the comparison and the poor-start experiment
-- [ ] Outage plot (error + 3σ) and a one-page note explaining the behaviour during and after the outage
+- [ ] Outage plots (error + 3σ; straight and turning window) and a one-page note explaining the behaviour during and after the outage, starting from your predictions
 - [ ] One paper summary
 
 ### Acceptance criteria

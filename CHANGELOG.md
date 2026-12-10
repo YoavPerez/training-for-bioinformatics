@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — curriculum review
+
+- **New module 6b — Learned place recognition (PyTorch, CPU):** train a heading-invariant CNN on your Scan Context descriptors with the triplet loss and labels from the GNSS/INS trajectory; compare it with Scan Context on drive 0027 after training on drive 0018, over 3 seeds; reproduce a deliberately leaky random split; one ablation; a reproducible checkpoint (PyTorch focus). New provided app `scan_context_dump`, new `slampipe.learned`, CPU PyTorch in the dev image, `m6b` CI job. Phase gate C and skip test C cover it; mini-project question 10 builds on it. Program length is now about 13–16 weeks.
+- **Skip tests** for phases A, B and C (`modules/phase_gates/skip_?.md`), scored per module, with fast-track rules and a per-module minimum in `modules/phase_gates/README.md`. `tools/check_quizzes.py` checks them.
+- **Predict first:** experiments ask for a written prediction before the run (README "Predict first"); the module 2 notebook has prediction cells plus noise-level and covariance experiments. Two module 4b TODOs no longer give away the formula.
+- **Clearer deliverables:** fixed drive and outage windows (m2), a 0.05 m error budget and a new GNSS-error experiment (m3), a fixed benchmark setup (m4), two broken calibrations (m1, m4b), `report/plan.md` as the m8 entry point.
+- **Coverage and order:** Euler angles (m1), EKF limits and observability (m2), extrinsic calibration (m3), the initial-guess problem (m4); readings added where a quiz pointed to material not yet assigned (m0, m1, m3, m5).
+- **Quizzes:** trivia questions rewritten as big-picture ones (m0, m0b, m1, m2, m3, m4b, m6, m7, phase gates A, C, D).
+
 ## v1.0 — first cohort
 
 **Program:** modules 0, 0b, 1, 2, 3, 4, 4b, 5, 6, 7, 8 (about 12–14 weeks including the mini-project; modules 1 and 5 re-estimated) in four phases with phase-gate self-checks,

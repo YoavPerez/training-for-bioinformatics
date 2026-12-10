@@ -4,7 +4,7 @@ Answers and pointers only. If you missed one, read the pointer, not just the ans
 
 ## Self-check 1 — Readiness
 **M4B-R01.** u = fx·X/Z + cx, v = fy·Y/Z + cy. The depth: every point on the ray through the pixel gives the same (u, v). See: stachniss_pcv_camera — "Calibration Matrix"
-**M4B-R02.** Tr_velo_to_cam (velodyne → camera 0), then R_rect_00 (rectifying rotation), then P_rect_00 (projection); y = P·R·Tr·x. See: kitti_ijrr — Section IV-C, eq. 7
+**M4B-R02.** Tr_velo_to_cam: the rigid pose LiDAR → camera; R_rect_00: rotation onto the common stereo plane; P_rect_00: intrinsics. Applied P·R·Tr·x. A remount changes Tr (and R_rect). See: kitti_ijrr — Section IV-C, eq. 7
 **M4B-R03.** F: 7 (3×3, up to scale, rank 2). E: 5 (relative rotation 3 + translation direction 2); E has known intrinsics, F does not. See: stachniss_pcv_fundamental — "Which Parameters Can We Obtain and Which Not?"
 **M4B-R04.** Pixel values ~1000 make the linear system ill-conditioned. Shift each point set to centroid 0 and scale to mean distance √2, then undo it on F. See: stachniss_pcv_fe_direct — "Conditioning/Normalization"
 **M4B-R05.** The match lies on one line in image 2, the epipolar line l₂ = F x₁; the search becomes 1-D. See: stachniss_pcv_epipolar — "Epipoles and Epipolar Lines"

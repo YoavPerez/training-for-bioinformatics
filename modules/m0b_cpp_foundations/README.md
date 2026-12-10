@@ -1,5 +1,5 @@
 # Module 0b: C++ foundations
-**Tentative effort:** ~1–1.5 weeks (1–2 days if your diagnostic-quiz C++ section was strong) · **Phase:** A — Foundations
+**Tentative effort:** ~1–1.5 weeks (1–2 days if you pass its section of [skip test A](../phase_gates/skip_A.md)) · **Phase:** A — Foundations
 
 ## Goal
 Write modern C++ the way the team does: value semantics, RAII and clear ownership, templates and the standard library, Eigen without hidden copies or aliasing bugs, sanitizers and a debugger as daily tools, and target-based CMake. Every later module builds on this.
@@ -39,13 +39,13 @@ All exercise code lives in [`starter/`](starter/). Its library is built with the
 2. **Timed buffer (STL algorithms, invariants, exceptions).** Implement [`timed_buffer.hpp`](starter/include/cppf/timed_buffer.hpp): time-ordered samples with O(log n) interpolation, for scalars and Eigen vectors.
 3. **Scan file (RAII, ownership, move semantics).** Implement [`scan_file.cpp`](starter/src/scan_file.cpp) and decide which special member functions [`scan_file.hpp`](starter/include/cppf/scan_file.hpp) needs. The tests count open file handles: a leak, a double close or a copy fails them.
 4. **Point statistics (Eigen without copies).** Implement [`stats.cpp`](starter/src/stats.cpp) so the functions accept blocks and `Eigen::Map`s over raw buffers, and write through to the caller.
-5. **Bug hunt (sanitizers, debugger).** Every function in [`bug_hunt.cpp`](starter/src/bug_hunt.cpp) has a bug. Its tests are built with ASan + UBSan. For each bug: reproduce it, read the report (or step through in gdb), fix it, and write one line in your PR saying which tool found it and why it was a bug.
+5. **Bug hunt (sanitizers, debugger).** Every function in [`bug_hunt.cpp`](starter/src/bug_hunt.cpp) has a bug. Its tests are built with ASan + UBSan. *Predict first:* read each function and write down the bug you suspect and which tool you expect to catch it, before you build or run anything. Then for each bug: reproduce it, read the report (or step through in gdb), fix it, and write one line in your PR: your prediction, the tool that actually found it, and why it was a bug. The interesting lines are the ones where your prediction was wrong.
 6. **CMake.** Write [`cmake_exercise/CMakeLists.txt`](starter/cmake_exercise/CMakeLists.txt) from the requirements in its header: target-based, no directory-wide commands.
 7. **Your own test.** Add one GoogleTest of your own to `tests/test_cpp_foundations.cpp` for an edge case the provided tests miss.
 
 ### Deliverables
 - [ ] All seven assignment items (six exercises and your own test) merged through PR review
-- [ ] Bug-hunt notes in the PR: bug, tool that found it, fix
+- [ ] Bug-hunt notes in the PR: predicted bug and tool, actual bug and tool, fix
 - [ ] One extra test of your own
 
 ### Acceptance criteria

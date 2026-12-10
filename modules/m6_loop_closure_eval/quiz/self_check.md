@@ -22,7 +22,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M6-R06.** Why is a trajectory aligned (SE(3) or Sim(3)) before computing ATE, and when must you not align?
 
-**M6-R07.** How is the KITTI translational error defined (units and segment lengths)?
+**M6-R07.** Why does the KITTI benchmark report drift as an average percentage over many 100–800 m segments rather than as one end-to-end error?
 
 **M6-R08.** You have 3 runs per configuration. Why is a single mean ATE not enough to claim configuration A beats B?
 

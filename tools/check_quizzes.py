@@ -2,8 +2,8 @@
 
     python tools/check_quizzes.py
 
-For every modules/m*/quiz/ and modules/phase_gates/:
-  * questions are tagged **<ID>.** (e.g. **M1-R03.**, **M0B-A02.**, **PA-07.**)
+For every modules/m*/quiz/ and modules/phase_gates/ (phase gates and skip tests):
+  * questions are tagged **<ID>.** (e.g. **M1-R03.**, **M0B-A02.**, **PA-07.**, **SB-04.**)
   * module quizzes have the sections "## Self-check 1 — Readiness", "## Self-check 2 — Apply"
     and "## Explain to your mentor"
   * every question id has exactly one answer in the answers file, and vice versa
@@ -19,7 +19,7 @@ from pathlib import Path
 import yaml
 
 REPO = Path(__file__).resolve().parents[1]
-ID = re.compile(r"\*\*((?:M\d[A-Z]?-[RA]|P[A-D]-)\d{2})\.\*\*")
+ID = re.compile(r"\*\*((?:M\d[A-Z]?-[RA]|P[A-D]-|S[A-D]-)\d{2})\.\*\*")
 MAX_ANSWER_CHARS = 220
 SECTIONS = ["## Self-check 1 — Readiness", "## Self-check 2 — Apply", "## Explain to your mentor"]
 
@@ -99,7 +99,8 @@ def main() -> int:
             continue
         errs += check_pair(q, module / "quiz" / "self_check_answers.md", ids, module=True)
         count += 1
-    for gate in sorted((REPO / "modules" / "phase_gates").glob("phase_?.md")):
+    gates = REPO / "modules" / "phase_gates"
+    for gate in sorted(gates.glob("phase_?.md")) + sorted(gates.glob("skip_?.md")):
         errs += check_pair(gate, gate.with_name(gate.stem + "_answers.md"), ids, module=False)
         count += 1
     for e in errs:

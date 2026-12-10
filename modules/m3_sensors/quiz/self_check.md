@@ -28,7 +28,9 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M3-R09.** Why is a long, *static* recording needed for Allan variance analysis?
 
-**M3-R10.** Are the velodyne scans in the KITTI *raw* dataset motion-compensated? And the ones in the KITTI odometry benchmark?
+**M3-R10.** Why does it matter for your results whether a dataset's scans are already motion-compensated, and how would you find out for a dataset you have not used before?
+
+**M3-R11.** The IMU–LiDAR extrinsic you use is off by 1° in yaw. How does the resulting error in the map grow with range, and why can this go unnoticed while the car drives straight?
 
 ## Self-check 2 — Apply
 
@@ -43,6 +45,8 @@ Answer every question in writing **before** opening the answers file. Then score
 **M3-A05.** Your sweep implies a maximum tolerable clock offset for your error budget. What synchronization mechanism would you ask the hardware team for, to stay below it?
 
 **M3-A06.** On the MILUV recording, is every gyro axis white-noise dominated around τ = 1 s? How can you tell from the plot, and what does that mean for a two-parameter (N, K) fit?
+
+**M3-A07.** In your GNSS-error experiment, which variant hurt more, and which one left the 3σ bound more often? What does the filter model that explains the difference?
 
 ## Explain to your mentor
 - Show your Allan plot and explain each region of the curve.

@@ -70,7 +70,8 @@ def main() -> None:
     #   - match_features, relative_pose -> T_cam2_cam1 with |t| = 1;
     #   - the ground-truth T_cam2_cam1 from T_world_cam_gt; rotation error (rotation_angle_deg of R_estᵀ R_gt) and
     #     translation direction error (angle between t_est and t_gt) [deg];
-    #   - scale t with the ground-truth step length and chain: T_world_cam[k+1] = T_world_cam[k] @ inv(T_cam2_cam1).
+    #   - scale t with the ground-truth step length and chain the steps into T_world_cam (derive the chaining
+    #     rule from the frame names yourself; check it on two steps by hand before running the whole drive).
     # Write steps.csv (k, matches, inliers, rot_err_deg, dir_err_deg) and vo.tum (IMU poses: T_world_cam @ T_cam_imu,
     # times from gt.tum) to args.out, and print the median errors.
     del images, n, T_world_cam_gt, T_cam_imu, cam, gt

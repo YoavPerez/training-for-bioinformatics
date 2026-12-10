@@ -11,7 +11,9 @@ Answers and pointers only. If you missed one, read the pointer, not just the ans
 **M2-R06.** σ_d = σ_c · √200 ≈ 14.1 σ_c. See: kalibr_imu_noise — "Additive White Noise"
 **M2-R07.** The estimated error must be added to the nominal state and the error state set back to zero with its covariance adjusted. See: sola_eskf — Sections 6.2–6.3
 **M2-R08.** About 3 (the dimension). See: labbe_kalman — 08-Designing-Kalman-Filters, NEES section
-**M2-R09.** Bird's-eye pass, content pass, re-implementation pass; after pass 1 decide whether to read further (the five Cs). See: keshav_read_paper — Section 2.1
+**M2-R09.** Whether to read further at all (category, context, correctness, contributions, clarity); most papers stop there, so the time goes to the few that matter. See: keshav_read_paper — Section 2.1
+**M2-R10.** Large uncertainty or strong nonlinearity within one step (e.g. a poor heading at start-up); unscented Kalman filters or particle filters, or re-linearizing smoothers. See: labbe_kalman — 11-Extended-Kalman-Filters
+**M2-R11.** Heading (yaw) and the along-track accelerometer bias: at constant velocity they barely change the predicted position. Turns and accelerations map them into position. See: barfoot_ser — "Linear-Gaussian Estimation" (observability)
 
 ## Self-check 2 — Apply
 **M2-A01.** About 10 from the good start. From [0.1, −5, 0] plain GN diverges (NaN) while LM converges; from [5, 1, −2] GN converges and LM can stall in a flat region (damping is no guarantee). See: scipy_least_squares — `method` parameter

@@ -10,7 +10,7 @@
 **PA-08.** 3×3 identity (the right Jacobian at zero). See: micro_lie — Appendix B-C
 **PA-09.** WGS84 ellipsoid; ECEF, then local ENU (plus the geodetic lat/lon/h input). See: navipedia_ecef_enu — whole page
 **PA-10.** About 111 km × cos 60° ≈ 56 km. See: navipedia_geodetic_ecef — "From Ellipsoidal to Cartesian coordinates"
-**PA-11.** `git reset --soft HEAD~1` (or `--mixed`). See: missing_semester — lecture 6 "Version Control (Git)"
+**PA-11.** An inverted or missing IMU–LiDAR extrinsic (offset ≈ its 1.2 m lever arm), a different ENU origin, or a yaw/quaternion convention mix-up. Check with a known point and the transform chain. See: modern_robotics — Ch. 3.3.1
 **PA-12.** The world/map frame and its origin; positions from different origins cannot be compared or fused. See: navipedia_ecef_enu — whole page
 **PA-13.** A temporary Matrix3Xd copy of the block is made for every call; take `Eigen::Ref<const Eigen::Matrix3Xd>` instead. See: eigen_function_params — "Ref"
 **PA-14.** None (rule of zero); copying does not compile because the unique_ptr member makes the class move-only. See: cppref_rule_of_three — rule of zero

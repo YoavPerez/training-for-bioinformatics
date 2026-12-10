@@ -28,6 +28,8 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M4-R09.** ICP alternates correspondence search and transform estimation. Compare it with iterative read alignment/refinement you know from bioinformatics: what plays the role of the scoring function, and what plays the role of the alignment?
 
+**M4-R10.** ICP only converges from a nearby initial guess. Where does that guess come from in LiDAR odometry (module 5) and in loop closure (module 6), and what would you need if you had no guess at all?
+
 ## Self-check 2 — Apply
 
 **M4-A01.** In your benchmark, what were the median and 90th-percentile translation errors of your ICP, compared with Open3D and small_gicp?

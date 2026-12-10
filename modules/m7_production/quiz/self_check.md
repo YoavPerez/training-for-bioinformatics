@@ -10,7 +10,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 ## Self-check 1 — Readiness
 
-**M7-R01.** What is the difference between `withItems` and `withParam` in Argo?
+**M7-R01.** Your workflow must run over a list of sequences that is only known at run time (e.g. every prepared folder on the volume). How does the fan-out get that list, and why should it not be written into the template?
 
 **M7-R02.** How do two Argo steps exchange a file?
 
@@ -24,7 +24,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M7-R07.** What makes a test "flaky", and why is a flaky regression gate worse than none?
 
-**M7-R08.** What does `argo lint --offline` check, and what can it not check?
+**M7-R08.** What can you check about a workflow without a cluster (e.g. `argo lint --offline`), and what can only fail on the cluster? How does that shape what your CI runs?
 
 ## Self-check 2 — Apply
 

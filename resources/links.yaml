@@ -239,8 +239,8 @@ links:
     title: "Lynch & Park — Modern Robotics (free book + videos)"
     url: https://hades.mech.northwestern.edu/index.php/Modern_Robotics
     type: book
-    modules: [m1]
-    pointer: "Chapter 3 'Rigid-Body Motions' (sections 3.1–3.3: rotations, exponential coordinates, homogeneous transforms) and the matching Chapter 3 videos on the same page"
+    modules: [m0, m1]
+    pointer: "Section 3.3.1 only (m0: composing and inverting transforms); Chapter 3 'Rigid-Body Motions' (sections 3.1–3.3: rotations, exponential coordinates, homogeneous transforms) and the matching Chapter 3 videos on the same page"
     required: true
     verified_on: 2026-10-02
   - id: modern_robotics_pdf
@@ -248,8 +248,8 @@ links:
     url: https://hades.mech.northwestern.edu/images/7/7f/MR.pdf
     type: book
     modules: [m1]
-    pointer: "Chapter 3 'Rigid-Body Motions' (PDF p. 77); Appendix B 'Other Representations of Rotations' (PDF p. 593)"
-    required: false
+    pointer: "Appendix B.1 'Euler Angles' (required in m1); Chapter 3 'Rigid-Body Motions' (PDF p. 77); rest of Appendix B 'Other Representations of Rotations' (PDF p. 593, optional)"
+    required: true
     verified_on: 2026-10-02
   - id: micro_lie
     title: "Solà, Deray, Atchuthan — A micro Lie theory for state estimation in robotics (arXiv 1812.01537)"
@@ -314,7 +314,7 @@ links:
     url: https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python
     type: book
     modules: [m2]
-    pointer: "Notebooks 02-Discrete-Bayes, 06-Multivariate-Kalman-Filters, 07-Kalman-Filter-Math, 08-Designing-Kalman-Filters (NEES section), 11-Extended-Kalman-Filters"
+    pointer: "Notebooks 02-Discrete-Bayes, 06-Multivariate-Kalman-Filters, 07-Kalman-Filter-Math, 08-Designing-Kalman-Filters (NEES section), 11-Extended-Kalman-Filters; optional 10-Unscented-Kalman-Filter, 12-Particle-Filters"
     required: true
     verified_on: 2026-10-02
   - id: barfoot_ser
@@ -338,7 +338,7 @@ links:
     url: https://arxiv.org/abs/1711.02508
     type: paper
     modules: [m0, m1, m2]
-    pointer: "Section 3 'Quaternion conventions' (m0); Sections 2.4 and 2.7 'SLERP' (m1); Section 5 'Error-state kinematics for IMU-driven systems'; Section 6 'Fusing IMU with complementary sensory data'"
+    pointer: "Section 1 skim and Section 3 'Quaternion conventions' (m0); Sections 2.4 and 2.7 'SLERP' (m1); Section 5 'Error-state kinematics for IMU-driven systems'; Section 6 'Fusing IMU with complementary sensory data'"
     required: true
     verified_on: 2026-10-02
   - id: ceres_tutorial
@@ -404,7 +404,7 @@ links:
     url: https://gssc.esa.int/navipedia/GNSS_Book/ESA_GNSS-Book_TM-23_Vol_I.pdf
     type: book
     modules: [m3]
-    pointer: "Ch. 1.1 'An Intuitive Approach to GNSS Positioning'; Ch. 4.2 'Measurement Features and Noise'; Ch. 5.4 'Atmospheric Effects Modelling'; Ch. 6.1 'Code-Based Positioning'"
+    pointer: "Ch. 1.1 'An Intuitive Approach to GNSS Positioning'; the time-systems section (GNSS time); Ch. 4.2 'Measurement Features and Noise'; Ch. 5.4 'Atmospheric Effects Modelling'; Ch. 6.1 'Code-Based Positioning'"
     required: true
     verified_on: 2026-10-02
   - id: navipedia_measurements
@@ -663,8 +663,8 @@ links:
     title: "Geiger et al. — Vision meets Robotics: The KITTI Dataset (IJRR 2013)"
     url: https://www.cvlibs.net/publications/Geiger2013IJRR.pdf
     type: paper
-    modules: [m4b]
-    pointer: "Section II 'Sensor Setup' (axes of each sensor); Section IV-B 'Camera Calibration' (eq. 3-5) and IV-C 'Velodyne and IMU Calibration' (eq. 6-7: a velodyne point into a rectified image)"
+    modules: [m1, m3, m4b]
+    pointer: "Fig. 3 (m1: mounting heights); Section IV-C (m3: how the velodyne-IMU extrinsic was calibrated); Section II 'Sensor Setup' (axes of each sensor); Section IV-B 'Camera Calibration' (eq. 3-5) and IV-C 'Velodyne and IMU Calibration' (eq. 6-7: a velodyne point into a rectified image)"
     required: true
     verified_on: 2026-10-19
   - id: opencv_orb
@@ -770,7 +770,7 @@ links:
     url: https://www.cs.cmu.edu/~kaess/pub/Dellaert17fnt.pdf
     type: book
     modules: [m5]
-    pointer: "Ch. 1 'Introduction', Ch. 2 'Smoothing and Mapping', Section 4.3 'The Concept of Fill-in', Section 5.3 'Kalman Filtering and Smoothing' (5.3.1 'Marginalization', 5.3.2 'Fixed-lag Smoothing and Filtering'), Ch. 6 'Optimization on Manifolds'"
+    pointer: "Ch. 1 'Introduction', Ch. 2 'Smoothing and Mapping', Ch. 3 'Exploiting Sparsity' (skim), Section 4.3 'The Concept of Fill-in', Section 5.3 'Kalman Filtering and Smoothing' (5.3.1 'Marginalization', 5.3.2 'Fixed-lag Smoothing and Filtering'), Ch. 6 'Optimization on Manifolds'"
     required: true
     verified_on: 2026-10-19
   - id: stachniss_pose_graph
@@ -901,7 +901,7 @@ links:
     title: "Uy & Lee — PointNetVLAD: Deep Point Cloud Based Retrieval for Large-Scale Place Recognition (arXiv 1804.03492)"
     url: https://arxiv.org/abs/1804.03492
     type: paper
-    modules: [m6]
+    modules: [m6, m6b]
     pointer: "Abstract and Introduction (learned LiDAR place recognition)"
     required: false
     verified_on: 2026-10-19
@@ -909,11 +909,84 @@ links:
     title: "Ma et al. — OverlapTransformer: Rotation-Invariant Transformer Network for LiDAR-Based Place Recognition (arXiv 2203.03397)"
     url: https://arxiv.org/abs/2203.03397
     type: paper
-    modules: [m6]
-    pointer: "Abstract and Introduction (learned place recognition on range images)"
-    required: false
+    modules: [m6, m6b]
+    pointer: "Abstract and Introduction (learned place recognition on range images; yaw invariance by design)"
+    required: true
     verified_on: 2026-10-19
 
+  # ---------------- Module 6b: learned place recognition ----------------
+  - id: pytorch_basics
+    title: "PyTorch Tutorials — Learn the Basics"
+    url: https://docs.pytorch.org/tutorials/beginner/basics/intro.html
+    type: docs
+    modules: [m6b]
+    pointer: "All parts: Quickstart, Tensors, Datasets & DataLoaders, Transforms, Build Model, Autograd, Optimization, Save & Load Model"
+    required: true
+    verified_on: 2026-12-09
+  - id: d2l_book
+    title: "Zhang, Lipton, Li, Smola — Dive into Deep Learning (free online book)"
+    url: https://d2l.ai/
+    type: book
+    modules: [m6b]
+    pointer: "Ch. 4 'Multilayer Perceptrons' (4.1, 4.3 'Backpropagation', 4.5 'Generalization in Deep Learning'); Ch. 6 'Convolutional Neural Networks' (6.1 'From Fully Connected Layers to Convolutions', 6.5 'Pooling'); 9.5 'Adam and AdamW'; 3.6 'Environment and Distribution Shift'"
+    required: true
+    verified_on: 2026-12-09
+  - id: cs231n_cnn
+    title: "Stanford CS231n notes — Convolutional Neural Networks: Architectures, Convolution / Pooling Layers"
+    url: https://cs231n.github.io/convolutional-networks/
+    type: docs
+    modules: [m6b]
+    pointer: "Convolutional layer (parameter sharing), pooling layer, layer sizing"
+    required: true
+    verified_on: 2026-12-09
+  - id: cs231n_learning
+    title: "Stanford CS231n notes — Neural Networks Part 3: Learning and Evaluation"
+    url: https://cs231n.github.io/neural-networks-3/
+    type: docs
+    modules: [m6b]
+    pointer: "Gradient checks, sanity checks before learning, babysitting the learning process (loss curves, train/val gap)"
+    required: true
+    verified_on: 2026-12-09
+  - id: karpathy_recipe
+    title: "Karpathy — A Recipe for Training Neural Networks (2019)"
+    url: https://karpathy.github.io/2019/04/25/recipe/
+    type: docs
+    modules: [m6b]
+    pointer: "Whole post: 1. Become one with the data; 2. Set up the end-to-end training/evaluation skeleton + get dumb baselines; 3. Overfit; 4. Regularize; 5. Tune"
+    required: true
+    verified_on: 2026-12-09
+  - id: facenet_paper
+    title: "Schroff, Kalenichenko, Philbin — FaceNet: A Unified Embedding for Face Recognition and Clustering (arXiv 1503.03832)"
+    url: https://arxiv.org/abs/1503.03832
+    type: paper
+    modules: [m6b]
+    pointer: "Section 3.1 'Triplet Loss', Section 3.2 'Triplet Selection'"
+    required: true
+    verified_on: 2026-12-09
+  - id: netvlad_paper
+    title: "Arandjelović et al. — NetVLAD: CNN architecture for weakly supervised place recognition (arXiv 1511.07247)"
+    url: https://arxiv.org/abs/1511.07247
+    type: paper
+    modules: [m6b]
+    pointer: "Section 3 'Deep architecture for place recognition' (skim the layer); Section 4 'Learning from Time Machine data' (labels from GPS)"
+    required: true
+    verified_on: 2026-12-09
+  - id: leakage_paper
+    title: "Kapoor & Narayanan — Leakage and the Reproducibility Crisis in ML-based Science (arXiv 2207.07048)"
+    url: https://arxiv.org/abs/2207.07048
+    type: paper
+    modules: [m6b]
+    pointer: "Section 1 'Overview'; Section 2.4 'Towards a solution: A taxonomy of data leakage' (L1.4 'Duplicates in datasets', L3.2 'Nonindependence between train and test samples')"
+    required: true
+    verified_on: 2026-12-09
+  - id: disco_paper
+    title: "Xu et al. — DiSCO: Differentiable Scan Context with Orientation (arXiv 2010.10949)"
+    url: https://arxiv.org/abs/2010.10949
+    type: paper
+    modules: [m6b]
+    pointer: "Section III-A 'Problem Statement' and III-B 'Differentiable Signature in Frequency Domain' (another route to rotation invariance)"
+    required: false
+    verified_on: 2026-12-09
   # ---------------- Module 7 ----------------
   - id: argo_docs
     title: "Argo Workflows — documentation"
@@ -1025,7 +1098,7 @@ links:
     title: "Alex Reinhart — Statistics Done Wrong (free online book)"
     url: https://www.statisticsdonewrong.com/
     type: book
-    modules: [m8]
+    modules: [m6b, m8]
     pointer: "Chapters 'Statistical power and underpowered statistics', 'Pseudoreplication: choose your data wisely', 'When differences in significance aren't significant differences'"
     required: true
     verified_on: 2026-10-19

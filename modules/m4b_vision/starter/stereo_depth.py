@@ -28,7 +28,8 @@ def stereo_matches(img0: np.ndarray, img1: np.ndarray, max_dy: float = 1.5, rati
 
 def stereo_depth(x0: np.ndarray, x1: np.ndarray, cam0: kitti.Camera, cam1: kitti.Camera) -> np.ndarray:
     """Depth (z in the camera 0 frame, metres) of each match, by DLT triangulation with P0 and P1."""
-    # TODO(m4b): T_cam1_cam0 from the two T_cam_velo, P0 = K0 [I | 0], P1 = K1 [T_cam1_cam0], then triangulate_dlt.
+    # TODO(m4b): build the two projection matrices with camera 0 as the reference frame (which transform do you
+    # need between the cameras, and from which calibration?), then triangulate_dlt.
     del x0, x1, cam0, cam1
     raise NotImplementedError("stereo_depth")
 

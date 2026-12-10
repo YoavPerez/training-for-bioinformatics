@@ -4,7 +4,7 @@
 ## Goal
 Practise scoping, running and communicating a small research question end to end, on the pipeline you built, before the larger applied project.
 
-**Builds on:** everything: the pipeline (modules 1–6), the evaluation tools (modules 5–6) and Argo (module 7). **Used by:** the applied project.
+**Builds on:** everything: the pipeline (modules 1–6), the learned descriptor (6b), the evaluation tools (modules 5–6) and Argo (module 7). **Used by:** the applied project.
 
 ---
 
@@ -24,7 +24,7 @@ Answer the Readiness part of [`quiz/self_check.md`](quiz/self_check.md), then gr
 ## Segment 3 — Build
 
 ### Candidate questions
-Pick one (or propose your own and get it approved). Each one can be answered with the pipeline and data you already have, plus small `prepare` extensions where a question says so (question 9 also needs the drive's camera images).
+Pick one (or propose your own and get it approved). Each one can be answered with the pipeline and data you already have, plus small `prepare` extensions where a question says so (question 9 also needs the drive's camera images; question 10 needs one more KITTI drive, see `data/README.md`).
 
 1. Does weighting GNSS factors by a time-varying fix quality reduce drift when GNSS degrades? Extend `prepare` to simulate degraded segments (larger noise, with the larger σ reported in `sx,sy,sz`) and compare a constant σ against the reported σ.
 2. How does the keyframe policy (every scan vs every N metres) trade accuracy against optimization time?
@@ -35,15 +35,16 @@ Pick one (or propose your own and get it approved). Each one can be answered wit
 7. How sensitive is the ESKF to a mis-specified IMU noise density (×0.1 … ×10)? Is the NEES a reliable detector?
 8. Does a robust kernel on GNSS factors help when you inject multipath-like outliers in `prepare`?
 9. Does camera place recognition with a learned visual vocabulary (ORB descriptors from module 4b, a vocabulary built by k-means, bag-of-words retrieval) find the same loops as Scan Context on drive 0027, and where does each fail? Decide how you cluster binary ORB descriptors (Hamming vs Euclidean) and justify it. Fetch the images with `data/download.py --camera`; see Stachniss [Bag of Visual Words](https://www.ipb.uni-bonn.de/html/teaching/photo12-2021/2021-pho2-12-bag-of-visual-words.pptx.pdf).
+10. Does your module 6b descriptor generalize? Train on more drives (add `2011_10_03_drive_0027`, KITTI odometry 00) and test on a drive none of them covers; compare random, hard-negative and semi-hard triplet mining (FaceNet 3.2) and Scan Context, with seeds as replicates. Then check how many learned candidates pass geometric verification with your ICP (`icp_register`, module 4). Your descriptor gives no heading, unlike Scan Context's column shift: decide where the initial guess comes from.
 
 ### Assignment
-1. **Scope.** Write a one-paragraph plan: question, hypothesis, metrics, data, and a scope cut (what you will not do). Time-box it with your mentor (typically 1–2 weeks).
+1. **Scope.** Write a one-paragraph plan at `modules/m8_research_mini_project/report/plan.md` with five labelled lines: question, hypothesis (a falsifiable expected answer), metrics, data (drives and seeds), and a scope cut (what you will not do). Add the result you predict, with the effect size you would call meaningful. Time-box it with your mentor (typically 1–2 weeks); the mentor approves the plan in its PR before you run anything.
 2. **Run.** Run the experiments on at least two full drives, tracked so every number is tied to a commit, flags, drive and seed. Use Argo for sweeps.
 3. **Write.** Write a 2–3 page report at `modules/m8_research_mini_project/report/report.md` from [`templates/tech_report.md`](../../templates/tech_report.md), with figures in the same folder.
 4. **Present.** Present it to the team (10 minutes plus questions).
 
 ### Deliverables
-- [ ] Approved one-paragraph plan
+- [ ] Approved `report/plan.md` (question, hypothesis, metrics, data, scope cut, predicted result)
 - [ ] `report/report.md` with figures, merged through review
 - [ ] Presentation to the team
 

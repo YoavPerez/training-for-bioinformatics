@@ -31,8 +31,9 @@ Answer the Readiness part of [`quiz/self_check.md`](quiz/self_check.md) before c
 
 ### Assignment
 1. **ICP.** Implement `icpPointToPlane` in [`pipeline/src/registration/icp.cpp`](../../pipeline/src/registration/icp.cpp), including the optional Huber kernel (`IcpConfig::huber_threshold`). The KD-tree, voxel downsampling and normal estimation are provided.
-2. **Benchmark.** Complete `gt_relative`, `initial_error_sweep` and `main` in [`starter/benchmark.py`](starter/benchmark.py). Compare your ICP with Open3D and small_gicp on at least 50 consecutive pairs from a full drive: translation/rotation error distributions, runtime, and success rate against initial error (the convergence basin).
-3. **Profile and optimize.** Profile `icp_register` with `perf` (build `RelWithDebInfo`), make a flame graph, pick **one** hotspot, change it, and measure before/after on the same pairs. The optimization must not change the accuracy beyond noise.
+2. **Benchmark.** Complete `gt_relative`, `initial_error_sweep` and `main` in [`starter/benchmark.py`](starter/benchmark.py). Compare your ICP with Open3D and small_gicp on 50 consecutive pairs of drive 0027 (start frame of your choice; state it), all with the same 0.5 m voxel size: translation/rotation error distributions, runtime, and success rate against initial error (the convergence basin). For the basin, run `initial_error_sweep` on at least 5 of those pairs with magnitudes 0.25, 0.5, 1, 2, 4 and 8 m.
+   *Predict first* (in the PR, before running): which method is fastest, which is most accurate, and at which initial error your ICP stops converging, with one sentence of reasoning each.
+3. **Profile and optimize.** Profile `icp_register` with `perf` (build `RelWithDebInfo`), make a flame graph, pick **one** hotspot, change it, and measure before/after on the same pairs. Before you open the flame graph, write down which function you expect to dominate, and why. The optimization must not change the accuracy beyond noise.
 
 ### C++ focus: performance-aware C++
 - [Compiler Explorer](https://godbolt.org/) — tool — compare your inner loop at `-O0` and `-O2`
@@ -42,7 +43,7 @@ Task: the ICP inner loop must not allocate. Reuse buffers across iterations (`re
 
 ### Deliverables
 - [ ] ICP merged through PR review
-- [ ] Benchmark report: error distributions per method, runtime table, convergence-basin plot
+- [ ] Benchmark report: error distributions per method, runtime table, convergence-basin plot, and your predictions next to the results
 - [ ] Profiling before/after: flame graphs and runtime distributions (not single numbers)
 - [ ] Mid-program checkpoint with your mentor (see below)
 

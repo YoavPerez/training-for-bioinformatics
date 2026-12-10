@@ -8,7 +8,7 @@ Answers and pointers only. If you missed one, read the pointer, not just the ans
 **M0B-R03.** Nothing: it is a cast to an rvalue reference that allows a move to be selected. See: cppcon_move_semantics — whole talk
 **M0B-R04.** Not copyable (copy is implicitly deleted), but movable. See: cppref_unique_ptr — class description
 **M0B-R05.** optional for an expected "no value" outcome; exceptions for violated preconditions/errors the caller cannot ignore. See: cppref_optional — description
-**M0B-R06.** O(log n); an iterator to the first element not less than the value. See: cppref_lower_bound — whole page
+**M0B-R06.** Both look up in O(log n), but the vector is contiguous (cache-friendly) and samples arrive in time order, so appends are cheap. A map wins when you often insert in the middle. See: cppref_lower_bound — whole page
 **M0B-R07.** A const reference to a concrete type forces a temporary copy of blocks/expressions; Ref binds without copying. See: eigen_function_params — whole page
 **M0B-R08.** The same matrix appears on both sides and is overwritten while still being read. See: eigen_aliasing — whole page
 **M0B-R09.** ASan: out-of-bounds, use-after-free; UBSan: signed overflow, null reference binding. See: asan_docs — introduction

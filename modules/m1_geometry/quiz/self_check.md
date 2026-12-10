@@ -14,7 +14,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M1-R02.** Given T_a_b = (R, t), write the rotation and translation parts of T_b_a.
 
-**M1-R03.** How many degrees of freedom does SE(3) have? How many numbers does a 4×4 homogeneous transform store?
+**M1-R03.** SE(3) has 6 degrees of freedom but a 4×4 matrix stores 16 numbers. Why do estimators update a pose with a 6-vector increment instead of adjusting the matrix entries directly?
 
 **M1-R04.** A rotation vector φ = (0, 0, π/2). What is exp(φ^) applied to the point (1, 0, 0)?
 
@@ -26,7 +26,9 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M1-R08.** Does the ECEF → ENU rotation matrix depend on the reference latitude, the longitude, the height, or which of these?
 
-**M1-R09.** True or false: composing T_a_b * T_b_c is commutative for rigid transforms.
+**M1-R09.** Give a physical example (e.g. "drive 1 m forward" and "turn 90° left") showing that two rigid motions applied in the other order end in a different pose. What does that mean for the order of factors in `T_a_b * T_b_c`?
+
+**M1-R10.** OXTS reports roll, pitch and yaw. What two things must you know to turn them into a rotation matrix, and why do estimators avoid Euler angles as their internal state?
 
 ## Self-check 2 — Apply
 

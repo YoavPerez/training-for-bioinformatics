@@ -4,7 +4,7 @@
 ## Goal
 Make the pipeline reproducible, testable and scalable on the team's infrastructure: a pinned runtime image, an Argo workflow over many sequences, a CI regression gate, and one small real contribution to the production codebase.
 
-**Builds on:** the complete pipeline (modules 1–6) and its metrics (module 6). **Used by:** the mini-project sweeps on Argo (module 8) and your work after training.
+**Builds on:** the complete pipeline (modules 1–6b) and its metrics (module 6). **Used by:** the mini-project sweeps on Argo (module 8) and your work after training.
 
 ---
 
@@ -39,7 +39,7 @@ Ask your mentor for these before you start; you cannot create them yourself:
 
 ### Assignment
 1. **Runtime image.** Complete [`infra/docker/pipeline.Dockerfile`](../../infra/docker/pipeline.Dockerfile): pinned base (the dev image tag), Release build of the apps, `slampipe` installed, non-root user.
-2. **Argo workflow.** Complete [`infra/argo/pipeline-workflow.yaml`](../../infra/argo/pipeline-workflow.yaml): fan out over a `sequences` parameter, run and evaluate each sequence, then publish a summary. Measure one run to set resource requests. Register the template on the team cluster (see the file header) and submit it for at least 3 sequences.
+2. **Argo workflow.** Complete [`infra/argo/pipeline-workflow.yaml`](../../infra/argo/pipeline-workflow.yaml): fan out over a `sequences` parameter, run and evaluate each sequence, then publish a summary. Measure one run to set resource requests (predict the peak memory of one run first, from the size of the map and the scans, then check). Register the template on the team cluster (see the file header) and submit it for at least 3 sequences.
 3. **Regression gate.** Implement `check` in [`pipeline/python/slampipe/gate.py`](../../pipeline/python/slampipe/gate.py). Complete [`starter/regression.yml`](starter/regression.yml) and enable it as `.github/workflows/regression.yml`. Show that a deliberately degraded change fails it. The shipped [`baseline.json`](baseline.json) is only an example from a reference pipeline: replace its numbers with those of **your own** pipeline on the CI sample, in a reviewed PR that says how you produced them; its `_note` states the `run_pipeline` flags and the `prepare` seed.
 4. **Data versioning.** Put the prepared sequences you use under the team's data-versioning tool (DVC by default, `pip install dvc`; it is not in the dev image) with the remote from your mentor, and reference the version in your reports.
 5. **Production PR.** Read through the team's production codebase with your mentor and submit one small real fix or improvement through the normal review process.

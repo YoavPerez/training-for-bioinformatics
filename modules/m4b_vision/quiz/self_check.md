@@ -12,7 +12,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M4B-R01.** Write the pixel (u, v) of a point (X, Y, Z) given in the camera frame, using fx, fy, cx, cy. What information about the point does the pixel not contain?
 
-**M4B-R02.** In KITTI, which three matrices take a homogeneous velodyne point to a pixel of the rectified camera 0 image, and in which order are they applied?
+**M4B-R02.** Drawing a LiDAR point on a KITTI image takes an extrinsic, a rectifying rotation and a projection. What does each one encode, and which of them would change if someone remounted the camera?
 
 **M4B-R03.** How many degrees of freedom do the fundamental matrix and the essential matrix have? Why the difference?
 

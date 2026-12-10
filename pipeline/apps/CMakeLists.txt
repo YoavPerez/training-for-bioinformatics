@@ -14,3 +14,6 @@ if(GTSAM_FOUND)
   add_executable(run_pipeline run_pipeline.cpp)
   target_link_libraries(run_pipeline slam_backend)
 endif()
+
+add_executable(scan_context_dump scan_context_dump.cpp)
+target_link_libraries(scan_context_dump slam_pipeline)

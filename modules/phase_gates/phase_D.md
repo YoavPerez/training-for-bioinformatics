@@ -14,13 +14,13 @@ Closed-book, 45 minutes. Score yourself with `phase_D_answers.md`.
 
 **PD-06.** What is the difference between a unit test and a regression benchmark, and why do you need both?
 
-**PD-07.** Where in a tech report do the commit hash, config and dataset version belong?
+**PD-07.** Your mini-project shows a clear gain on drive 0027 and none on 0018. What can you claim, and what would you need before claiming the method helps in general?
 
 **PD-08.** What makes a hypothesis falsifiable? Give one for "voxel size vs drift".
 
 **PD-09.** Your effect is 3 % with a CI of ±5 %. What is the correct conclusion?
 
-**PD-10.** Name three of Peyton Jones's seven suggestions.
+**PD-10.** A reviewer asks: "Is your method better, or did you just tune it more than the baseline?" Which experiment answers that?
 
 **PD-11.** What is a scope cut, and when do you decide it?
 

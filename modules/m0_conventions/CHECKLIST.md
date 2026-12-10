@@ -3,7 +3,7 @@
 Tick everything before requesting mentor review.
 
 - [ ] Diagnostic quiz (`quiz.md`) answered within the time-box and handed to mentor
-- [ ] Self-check 1 (Readiness) done — score: ___ / 8
+- [ ] Self-check 1 (Readiness) done — score: ___ / 9
 - [ ] `CONVENTIONS.md`: no blanks left; mentor ticked "reviewed"
 - [ ] Dev container builds; `tests/check_container.sh` passes locally
 - [ ] `starter/replay.py` completed; speed plot attached to the PR

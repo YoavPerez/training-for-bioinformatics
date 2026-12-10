@@ -14,6 +14,7 @@ GNSS-on combinations are also run once per prep directory and summarized across 
 import argparse
 import itertools  # noqa: F401
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 VARIANTS = {
@@ -34,14 +35,25 @@ def variant_flags(gnss: bool, loops: bool, deskew: bool) -> list[str]:
 
 
 def run(build_dir: Path, drive: Path, prep: Path, out: Path, flags: list[str]) -> Path:
-    """Provided: one pipeline run; returns its output directory."""
+    """Provided: one pipeline run; returns its output directory. A run that already finished (its `.done` marker
+    exists) is not repeated, so an interrupted ablation resumes where it stopped."""
+    done = out / ".done"
+    if done.exists():
+        return out
     out.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         [str(build_dir / "pipeline/apps/run_pipeline"), str(drive), str(prep), str(out), *flags],
         check=True,
         stderr=subprocess.DEVNULL,
     )
+    done.write_text(" ".join(flags) + "\n")
     return out
+
+
+def run_many(build_dir: Path, tasks: list[tuple[Path, Path, Path, list[str]]], jobs: int = 1) -> list[Path]:
+    """Provided: runs (drive, prep, out, flags) tasks, `jobs` at a time; returns the output directories in order."""
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        return list(pool.map(lambda task: run(build_dir, *task), tasks))
 
 
 def summarize_ablation(results: dict[tuple[bool, bool, bool], dict]) -> str:
@@ -71,6 +83,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--build-dir", type=Path, default=Path("build"))
     parser.add_argument("--out", type=Path, default=Path("outputs/m6"))
+    parser.add_argument("--jobs", type=int, default=1, help="pipeline runs in parallel (each uses about one core)")
     parser.add_argument(
         "--drive",
         nargs="+",
@@ -83,9 +96,10 @@ def main() -> None:
     args = parser.parse_args()
     drives = [split_drive_arg(items) for items in args.drive]  # noqa: F841
     # TODO(m6): for each drive and each combination in itertools.product([True, False], repeat=3), run the
-    # pipeline with the first prep dir, evaluate optimized.tum against gt.tum (aligned, and unaligned with
-    # align=False), and print/save summarize_ablation per drive for both. Then run every GNSS-on combination
-    # with each further prep dir as well and print/save summarize_seeds (aligned and unaligned RMSE).
+    # pipeline with the first prep dir (collect all runs as tasks and start them with run_many(..., args.jobs)),
+    # evaluate optimized.tum against gt.tum (aligned, and unaligned with align=False), and print/save
+    # summarize_ablation per drive for both. Then run every GNSS-on combination with each further prep dir
+    # as well and print/save summarize_seeds (aligned and unaligned RMSE).
 
 
 if __name__ == "__main__":

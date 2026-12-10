@@ -14,3 +14,6 @@ nbclient==0.11.0
 ipykernel==7.3.0
 clang-format==23.1.2
 rosbags==0.11.5
+# Module 6b: CPU-only PyTorch from the PyTorch wheel index (the default PyPI build pulls several GB of CUDA libraries).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1+cpu

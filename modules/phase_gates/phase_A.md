@@ -22,7 +22,7 @@ Closed-book, 45 minutes. Score yourself with `phase_A_answers.md`.
 
 **PA-10.** You move 1° of longitude east at latitude 60°. Roughly how many kilometres is that?
 
-**PA-11.** In git, how do you undo the last commit locally while keeping its changes in the working tree?
+**PA-11.** Your world-frame scan and a colleague's are offset by a constant ~1.2 m and a few degrees of yaw. List the convention or calibration mistakes that could explain it, most likely first, and how you would tell them apart.
 
 **PA-12.** Bridge: two labs report variant positions, one on GRCh37 and one on GRCh38. What plays the role of the reference genome build in mapping, and what goes wrong if two people use different ones?
 

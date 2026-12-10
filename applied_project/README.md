@@ -38,7 +38,7 @@ The Trento hyperspectral + LiDAR dataset from the original curriculum was droppe
 - **Data:** Wild-Places (forest LiDAR, revisits over months); BotanicGarden (LiDAR, cameras, IMU, ground truth); FOR-instance (tree segmentation). Some files are ROS bags: read them with the `rosbags` Python package (no ROS installation or ROS knowledge needed), as `data/download.py --static-imu` does.
 - **Why it fits:** forests defeat urban-tuned methods because scenes look alike, and sequence matching is the trainees' home turf.
 - **Project options:**
-  1. SeqSLAM-style sequence matching over LiDAR descriptors vs single-scan place recognition (your module 6 Scan Context).
+  1. SeqSLAM-style sequence matching over LiDAR descriptors vs single-scan place recognition (your module 6 Scan Context and your module 6b learned descriptor, retrained or fine-tuned on forest data).
   2. Run the training pipeline on forest data and characterize where it fails.
   3. Add tree-instance landmarks as factors in the pose graph.
 

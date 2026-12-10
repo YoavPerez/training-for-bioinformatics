@@ -1,17 +1,17 @@
 # SLAM, LiDAR & Navigation Onboarding Program
 
-A self-serve onboarding program for researchers joining the SLAM / 3D LiDAR / GNSS-IMU fusion / mapping team. It is written for people coming from bioinformatics: strong in statistics, data analysis and scientific programming, new to robotics, geometry and computer vision. [`GLOSSARY.md`](GLOSSARY.md) starts with a map from bioinformatics terms you know to the SLAM terms you will meet. It takes roughly 12–14 weeks, including the research mini-project. Over modules 0–8 (plus 0b and 4b) you build **one LiDAR-inertial-GNSS mapping pipeline** in `pipeline/`, and each module adds one layer to it. An optional applied project follows.
+A self-serve onboarding program for researchers joining the SLAM / 3D LiDAR / GNSS-IMU fusion / mapping team. It is written for people coming from bioinformatics: strong in statistics, data analysis and scientific programming, new to robotics, geometry, computer vision and deep learning. [`GLOSSARY.md`](GLOSSARY.md) starts with a map from bioinformatics terms you know to the SLAM terms you will meet. It takes roughly 13–16 weeks, including the research mini-project. Over modules 0–8 (plus 0b, 4b and 6b) you build **one LiDAR-inertial-GNSS mapping pipeline** in `pipeline/`, and each module adds one layer to it: classical geometry and estimation first, then camera vision, then your first trained neural network. An optional applied project follows.
 
 All teaching is done by external, free resources. This repository gives you the assignments, starter code, tests, self-check quizzes and review checklists. Your mentor answers questions and reviews your work.
 
 ## Program map
 
-The program has four **phases**. Each phase ends with a cumulative phase-gate self-check (`modules/phase_gates/`) and a short demo to your mentor.
+The program has four **phases**. Each phase ends with a cumulative phase-gate self-check (`modules/phase_gates/`) and a short demo to your mentor. If you already know the material of phase A, B or C, take its **skip test** before the phase: modules you pass can be fast-tracked (rules in [`modules/phase_gates/README.md`](modules/phase_gates/README.md#skip-tests)).
 
 | Phase | Module | Folder | Tentative effort |
 |---|---|---|---|
 | **A. Foundations** | 0. Diagnostic and team conventions | [`modules/m0_conventions`](modules/m0_conventions/) | a few days |
-| | 0b. C++ foundations | [`modules/m0b_cpp_foundations`](modules/m0b_cpp_foundations/) | ~1–1.5 weeks (1–2 days if strong in C++) |
+| | 0b. C++ foundations | [`modules/m0b_cpp_foundations`](modules/m0b_cpp_foundations/) | ~1–1.5 weeks (1–2 days if you pass skip test A's C++ section) |
 | | 1. 3D geometry, frames, geodesy | [`modules/m1_geometry`](modules/m1_geometry/) | ~1.5 weeks |
 | | *Phase gate A* | [`modules/phase_gates/phase_A.md`](modules/phase_gates/phase_A.md) | |
 | **B. Estimation & sensors** | 2. State estimation fundamentals | [`modules/m2_estimation`](modules/m2_estimation/) | ~1 week |
@@ -21,6 +21,7 @@ The program has four **phases**. Each phase ends with a cumulative phase-gate se
 | | 4b. Camera geometry and visual odometry | [`modules/m4b_vision`](modules/m4b_vision/) | ~1 week |
 | | 5. Odometry to SLAM with factor graphs | [`modules/m5_factor_graphs`](modules/m5_factor_graphs/) | ~1.5–2 weeks (design-doc review included) |
 | | 6. Loop closure, maps, evaluation | [`modules/m6_loop_closure_eval`](modules/m6_loop_closure_eval/) | ~1–1.5 weeks (plus unattended compute) |
+| | 6b. Learned place recognition (PyTorch) | [`modules/m6b_learned_perception`](modules/m6b_learned_perception/) | ~1.5 weeks |
 | | *Phase gate C* | [`modules/phase_gates/phase_C.md`](modules/phase_gates/phase_C.md) | |
 | **D. Production & research** | 7. Productionizing the pipeline | [`modules/m7_production`](modules/m7_production/) | ~1–1.5 weeks; the production PR may run in parallel into module 8 (it is an exit criterion) |
 | | 8. Research skills mini-project | [`modules/m8_research_mini_project`](modules/m8_research_mini_project/) | remainder |
@@ -34,7 +35,7 @@ This program does not use ROS, and none of it requires ROS knowledge. The pipeli
 
 ## How every module is organised
 
-C++ runs through the whole program: module 0b builds the foundations, and modules 1–7 and 4b each have a **C++ focus** task (testing, class design, generic code, performance, API design, error handling, tooling, a lean projection loop) reviewed with the rest of the module.
+C++ runs through the whole program: module 0b builds the foundations, and modules 1–7 and 4b each have a **C++ focus** task (testing, class design, generic code, performance, API design, error handling, tooling, a lean projection loop) reviewed with the rest of the module. Module 6b, the deep-learning module, has a PyTorch focus task instead (reproducible training).
 
 Every module has the same five segments, so you always know where you are:
 
@@ -42,9 +43,13 @@ Every module has the same five segments, so you always know where you are:
 |---|---|---|---|
 | 1 | **Learn** | Study the linked resources at the given chapter, lecture or timestamp. | `README.md` → *Learn from* |
 | 2 | **Self-check 1: Readiness** | Answer the concept questions *before* coding, then grade yourself. | `quiz/self_check.md` |
-| 3 | **Build** | Complete the `TODO`s in `pipeline/` and in the module's `starter/` until the tests pass. | `README.md` → *Assignment*, `starter/`, `tests/` |
+| 3 | **Build** | Complete the `TODO`s in `pipeline/` and in the module's `starter/` until the tests pass. Experiments start with a *Predict first* prompt. | `README.md` → *Assignment*, `starter/`, `tests/` |
 | 4 | **Self-check 2: Apply** | Answer questions about *your own* results and plots. Prepare the "explain to your mentor" prompts. | `quiz/self_check.md` |
 | 5 | **Review** | Tick `CHECKLIST.md`, open a PR and request mentor review. | `CHECKLIST.md` |
+
+### Predict first
+
+Most experiments in the Build segment start with a *Predict first* prompt: before you run it, write down in the PR what you expect (a number, a shape, a ranking) and why. Do not edit the prediction afterwards. Then compare it with the result and explain the difference. A wrong prediction you can explain is worth more than a right guess. Your mentor reads the predictions at review.
 
 ### Using the self-check quizzes
 
@@ -57,8 +62,8 @@ Every module has the same five segments, so you always know where you are:
 
 1. Create your own repository from this template ("Use this template" on GitHub), clone it, and add your mentor as a reviewer. If you protect `main`, make only `image`, `lint` and `smoke` required status checks: the module jobs stay red until you finish each module.
 2. Follow **Getting started** below until the pipeline builds and the smoke tests pass.
-3. Open [`modules/m0_conventions/README.md`](modules/m0_conventions/README.md) and take the diagnostic quiz (90 minutes, closed book). Hand it to your mentor.
-4. Push once and look at CI: `lint` and `smoke` are green, and the eleven `module mN` jobs are red. That is expected; each module's job turns green as you complete it.
+3. Open [`modules/m0_conventions/README.md`](modules/m0_conventions/README.md) and take the diagnostic quiz (90 minutes, closed book). Hand it to your mentor. If a section of it was easy for you, ask your mentor whether to take the matching skip test before that phase.
+4. Push once and look at CI: `lint` and `smoke` are green, and the twelve `module mN` jobs are red. That is expected; each module's job turns green as you complete it.
 
 ## Getting started
 

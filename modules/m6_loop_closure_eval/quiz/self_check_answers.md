@@ -9,7 +9,7 @@ Answers and pointers only. If you missed one, read the pointer, not just the ans
 **M6-R04.** Cauchy/Geman-McClure: redescending influence, so very large residuals get almost no weight; Huber's influence stays constant. See: gtsam_robust_noise — whole post
 **M6-R05.** ATE: global consistency; RPE: local drift over a fixed distance/time. See: evo_metrics_wiki — "evo_ape", "evo_rpe"
 **M6-R06.** To remove the arbitrary choice of reference frame; do not align when the absolute frame is meaningful (e.g. GNSS-fused ENU). See: evo_metrics_wiki — "Alignment"
-**M6-R07.** Average relative translation error in % over segments of 100–800 m. See: kitti_odometry — benchmark description
+**M6-R07.** Normalizing by distance makes sequences of different length comparable, and averaging over many segment starts makes it robust to where one error happens. See: kitti_odometry — benchmark description
 **M6-R08.** Run-to-run and pose-to-pose variability can exceed the difference; report distributions/CIs. See: evo_metrics_wiki — statistics output of evo_ape
 **M6-R09.** Seed-and-extend search (BLAST): a fast index (ring key, k-d tree) shortlists candidates; the costly alignment (column-shift distance) runs only on those. See: scan_context_paper — Section III-C "Two-phase Search"
 **M6-R10.** Free space as well as occupied space, as log-odds per voxel updated along each ray. Rays that later pass through the car's old place clear it. See: octomap_paper — "OctoMap Mapping Framework"
