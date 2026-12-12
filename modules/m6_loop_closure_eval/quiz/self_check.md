@@ -28,11 +28,11 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M6-R09.** Scan Context first retrieves candidates with a cheap key and only then aligns full descriptors. Which bioinformatics search strategy has the same two-phase structure, and what does each phase buy?
 
-**M6-R10.** A point map and an occupancy map (OctoMap) of the same street: what does the occupancy map store that the point map does not, and what does that give you for a car that has since driven away?
+**M6-R10.** *(deep dive)* A point map and an occupancy map (OctoMap) of the same street: what does the occupancy map store that the point map does not, and what does that give you for a car that has since driven away?
 
-**M6-R11.** What does a TSDF voxel store, and how is a new measurement merged into it?
+**M6-R11.** *(deep dive)* What does a TSDF voxel store, and how is a new measurement merged into it?
 
-**M6-R12.** Scan Context is hand-crafted. What does a learned descriptor such as PointNetVLAD need before you can use it, that Scan Context does not?
+**M6-R12.** *(deep dive)* Scan Context is hand-crafted. What does a learned descriptor such as PointNetVLAD need before you can use it, that Scan Context does not?
 
 ## Self-check 2 — Apply
 
@@ -42,7 +42,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M6-A03.** In your ablation, which component changed ATE the most, and was the difference outside the CIs?
 
-**M6-A04.** Did deskewing help on the full drives? What does that tell you about the sweep assumption in `run_pipeline`?
+**M6-A04.** Did deskewing help on drive 0027? What does that tell you about the sweep assumption in `run_pipeline`?
 
 **M6-A05.** Name one failure case you found and the evidence for its cause.
 

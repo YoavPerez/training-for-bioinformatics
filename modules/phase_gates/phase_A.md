@@ -26,6 +26,6 @@ Closed-book, 45 minutes. Score yourself with `phase_A_answers.md`.
 
 **PA-12.** Bridge: two labs report variant positions, one on GRCh37 and one on GRCh38. What plays the role of the reference genome build in mapping, and what goes wrong if two people use different ones?
 
-**PA-13.** A function takes `const Eigen::Matrix3Xd& pts` and is called with `cloud.leftCols(100)`. What happens, and how do you avoid it?
+**PA-13.** *(deep dive)* A function takes `const Eigen::Matrix3Xd& pts` and is called with `cloud.leftCols(100)`. What happens, and how do you avoid it?
 
 **PA-14.** A class owns an open file through `std::unique_ptr<FILE, Closer>`. Which special member functions should it declare, and what happens if someone tries to copy it?

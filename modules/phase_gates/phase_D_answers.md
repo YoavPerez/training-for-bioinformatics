@@ -11,4 +11,4 @@
 **PD-09.** Inconclusive: the data are compatible with no effect or a negative one. See: statistics_done_wrong — "Statistical power and underpowered statistics"
 **PD-10.** Give the baseline the same tuning budget (same sweep, same data split), and report both tuned on data not used for tuning. See: sandve_reproducible — Rules 1, 3, 4 and 6
 **PD-11.** Explicitly stating what you will not do; decide it in the plan, before running. See: spj_great_paper — "Nail your contributions"
-**PD-12.** Drive id ↔ sample/accession id; seed ↔ random seeds of simulation/subsampling steps; commit ↔ pipeline version. See: dvc_docs — Get Started
+**PD-12.** Drive id ↔ sample/accession id; seed ↔ random seeds of simulation/subsampling steps; commit ↔ pipeline version. See: sandve_reproducible — Rules 1 and 6

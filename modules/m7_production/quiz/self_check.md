@@ -20,7 +20,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M7-R05.** Name two sources of non-determinism in a SLAM pipeline run.
 
-**M7-R06.** What problem does a data-versioning tool solve that git alone does not?
+**M7-R06.** *(deep dive)* What problem does a data-versioning tool solve that git alone does not?
 
 **M7-R07.** What makes a test "flaky", and why is a flaky regression gate worse than none?
 
@@ -39,5 +39,5 @@ Answer every question in writing **before** opening the answers file. Then score
 **M7-A05.** If the baseline must be updated after a genuine improvement, what process do you follow?
 
 ## Explain to your mentor
-- Walk through the life of one evaluation number: from the commit and data version to the CI gate and the Argo summary.
+- Walk through the life of one evaluation number: from the commit and the `prepare` options to the CI gate and the Argo summary.
 - Explain what would happen to your gate if someone changed the GNSS simulation seed in `prepare`.

@@ -28,7 +28,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M6B-R09.** Before any real training, Karpathy recommends a dumb baseline and overfitting a single batch. What does each one tell you?
 
-**M6B-R10.** Your learned descriptor beats Scan Context on drive 0027. Name two reasons you might still ship Scan Context in a product.
+**M6B-R10.** *(deep dive)* Your learned descriptor beats Scan Context on drive 0027. Name two reasons you might still ship Scan Context in a product.
 
 ## Self-check 2 — Apply
 
@@ -40,7 +40,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M6B-A04.** Describe one query that only Scan Context got right and one that only your network got right. What was special about each scene?
 
-**M6B-A05.** What did your ablation show, and how did it compare with your prediction?
+**M6B-A05.** *(deep dive)* What did your ablation show, and how did it compare with your prediction?
 
 ## Explain to your mentor
 - Prove, on the whiteboard, that your network's output does not change when the input columns are rolled.

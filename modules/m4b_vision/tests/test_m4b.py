@@ -1,4 +1,5 @@
-"""Module 4b acceptance tests: two-view geometry, bundle adjustment, LiDAR projection and visual odometry."""
+"""Module 4b acceptance tests. Basic: LiDAR projection and visual odometry. Deep dive (marked `deep`): two-view
+geometry in numpy, bundle adjustment, stereo depth."""
 
 import importlib.util
 import subprocess
@@ -46,6 +47,7 @@ def _hom(x):
     return np.column_stack([x, np.ones(len(x))])
 
 
+@pytest.mark.deep
 def test_normalize_points():
     x = np.random.default_rng(1).uniform([0, 0], [1242, 375], (40, 2))
     xn, T = vision.normalize_points(x)
@@ -54,6 +56,7 @@ def test_normalize_points():
     assert np.allclose((_hom(x) @ T.T)[:, :2], xn)
 
 
+@pytest.mark.deep
 def test_eight_point_noise_free():
     _, T21, _, _, x1, x2 = _scene()
     F = vision.eight_point(x1, x2)
@@ -67,6 +70,7 @@ def test_eight_point_noise_free():
     assert min(np.abs(F - F_true).max(), np.abs(F + F_true).max()) < 1e-6
 
 
+@pytest.mark.deep
 def test_eight_point_with_pixel_noise_is_well_conditioned():
     _, _, _, _, x1, x2 = _scene(n=200, seed=2)
     rng = np.random.default_rng(3)
@@ -77,6 +81,7 @@ def test_eight_point_with_pixel_noise_is_well_conditioned():
     assert np.median(dist) < 1.0, f"median epipolar distance {np.median(dist):.2f} px: did you normalize?"
 
 
+@pytest.mark.deep
 def test_eight_point_rejects_bad_input():
     x = np.zeros((7, 2))
     with pytest.raises(ValueError):
@@ -85,6 +90,7 @@ def test_eight_point_rejects_bad_input():
         vision.eight_point(np.zeros((9, 2)), np.zeros((8, 2)))
 
 
+@pytest.mark.deep
 def test_essential_from_fundamental():
     _, T21, _, _, x1, x2 = _scene()
     E = vision.essential_from_fundamental(vision.eight_point(x1, x2), K, K)
@@ -94,6 +100,7 @@ def test_essential_from_fundamental():
     assert min(np.abs(E - E_true).max(), np.abs(E + E_true).max()) < 1e-6
 
 
+@pytest.mark.deep
 def test_triangulate_and_reprojection_errors():
     X, _, P1, P2, x1, x2 = _scene()
     Xt = vision.triangulate_dlt(P1, P2, x1, x2)
@@ -104,6 +111,7 @@ def test_triangulate_and_reprojection_errors():
     assert np.allclose(e, 5.0)
 
 
+@pytest.mark.deep
 def test_bundle_adjustment_on_synthetic_pair(repo_root):
     ba = _load(repo_root, "two_view_ba")
     X, T21, _, _, x1, x2 = _scene(n=80, seed=4)
@@ -177,6 +185,7 @@ def test_two_frame_vo_on_sample(repo_root, sample_images, prepared_sample):
     assert np.median(ang) < 6.0, f"median translation direction error {np.median(ang):.2f} deg"
 
 
+@pytest.mark.deep
 def test_stereo_depth_matches_lidar_on_sample(repo_root, sample_images):
     import cv2
 

@@ -24,7 +24,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M4-R07.** KD-tree vs voxel hash map for nearest-neighbour search: name one advantage of each in a LiDAR odometry setting.
 
-**M4-R08.** How does a sampling profiler like `perf record` decide where time is spent?
+**M4-R08.** *(deep dive)* How does a sampling profiler like `perf record` decide where time is spent?
 
 **M4-R09.** ICP alternates correspondence search and transform estimation. Compare it with iterative read alignment/refinement you know from bioinformatics: what plays the role of the scoring function, and what plays the role of the alignment?
 
@@ -36,7 +36,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M4-A02.** Up to what initial translation error did your ICP converge reliably (success rate ≥ 90 %)? What limits it?
 
-**M4-A03.** Which function was the top hotspot in your profile, and by how much did your optimization change the runtime distribution?
+**M4-A03.** *(deep dive)* Which function was the top hotspot in your profile, and by how much did your optimization change the runtime distribution?
 
 **M4-A04.** Repeated left-multiplication of `T` by small updates can slowly turn `T.linear()` into a non-rotation. How would you detect it in a test, and how do you prevent it?
 
@@ -45,4 +45,4 @@ Answer every question in writing **before** opening the answers file. Then score
 ## Explain to your mentor
 - Derive the 6×6 system for one point-to-plane correspondence on the whiteboard.
 - Show your convergence-basin plot and explain the shape of each curve.
-- Explain why your optimization did not change accuracy, with evidence.
+- *(deep dive)* Explain why your optimization did not change accuracy, with evidence.

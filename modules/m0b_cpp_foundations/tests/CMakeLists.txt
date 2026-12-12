@@ -11,6 +11,11 @@ add_executable(m0b_tests test_cpp_foundations.cpp)
 target_link_libraries(m0b_tests cppf GTest::gtest_main)
 gtest_discover_tests(m0b_tests DISCOVERY_TIMEOUT 60 PROPERTIES LABELS m0b TIMEOUT 30)
 
+# Deep dive (timed buffer, Eigen statistics): label m0b-deep, run with `python tools/module_tests.py --tier deep m0b`.
+add_executable(m0b_deep_tests test_cpp_foundations_deep.cpp)
+target_link_libraries(m0b_deep_tests cppf GTest::gtest_main)
+gtest_discover_tests(m0b_deep_tests DISCOVERY_TIMEOUT 60 PROPERTIES LABELS m0b-deep TIMEOUT 30)
+
 # The bug hunt is built with AddressSanitizer + UndefinedBehaviorSanitizer; any finding aborts the test.
 # Debug-style flags (-O1, frame pointers) make the reports readable.
 add_executable(m0b_bug_hunt_tests test_bug_hunt.cpp ${CPPF_DIR}/src/bug_hunt.cpp)

@@ -107,17 +107,25 @@ def train_place_net(
 
 
 def retrieve_top1(embeddings: np.ndarray, exclude_recent: int = 300) -> np.ndarray:
-    """(N,) index of the nearest embedding (Euclidean) among scans 0 .. k - exclude_recent; -1 if none."""
-    # TODO(m6b): the same database rule as scan_context_dump, so the two methods are compared fairly.
-    del embeddings, exclude_recent
-    raise NotImplementedError("retrieve_top1")
+    """Provided. (N,) index of the nearest embedding (Euclidean) among scans 0 .. k - exclude_recent; -1 if none.
+    The same database rule as scan_context_dump, so the two methods are compared fairly."""
+    matches = np.full(len(embeddings), -1, dtype=int)
+    for k in range(exclude_recent, len(embeddings)):
+        db = embeddings[: k - exclude_recent + 1]
+        matches[k] = int(np.argmin(np.linalg.norm(db - embeddings[k], axis=1)))
+    return matches
 
 
 def recall_at_1(
     matches: np.ndarray, positions: np.ndarray, exclude_recent: int = 300, radius: float = 5.0
 ) -> tuple[float, int]:
-    """(recall, number of queries). A query is a scan k with at least one scan within `radius` among scans
+    """Provided. (recall, number of queries). A query is a scan k with at least one scan within `radius` among scans
     0 .. k - exclude_recent (a real revisit); it is recalled when its match lies within `radius` of it."""
-    # TODO(m6b): implement.
-    del matches, positions, exclude_recent, radius
-    raise NotImplementedError("recall_at_1")
+    hits, queries = 0, 0
+    for k in range(exclude_recent, len(positions)):
+        db = positions[: k - exclude_recent + 1]
+        if np.min(np.linalg.norm(db - positions[k], axis=1)) >= radius:
+            continue
+        queries += 1
+        hits += bool(matches[k] >= 0 and np.linalg.norm(positions[matches[k]] - positions[k]) < radius)
+    return (hits / queries if queries else float("nan")), queries

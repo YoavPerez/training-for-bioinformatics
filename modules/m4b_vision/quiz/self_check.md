@@ -16,7 +16,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M4B-R03.** How many degrees of freedom do the fundamental matrix and the essential matrix have? Why the difference?
 
-**M4B-R04.** Why must pixel coordinates be normalized before the linear eight-point algorithm, and to what?
+**M4B-R04.** *(deep dive)* Why must pixel coordinates be normalized before the linear eight-point algorithm, and to what?
 
 **M4B-R05.** Given a point in image 1 and the fundamental matrix, what does the epipolar constraint tell you about where its match can be in image 2?
 
@@ -26,11 +26,11 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M4B-R08.** What kind of descriptor is ORB, which distance compares two ORB descriptors, and what does Lowe's ratio test reject?
 
-**M4B-R09.** What does bundle adjustment minimize? For two views from one camera, which quantities must be fixed (the gauge), and why?
+**M4B-R09.** *(deep dive)* What does bundle adjustment minimize? For two views from one camera, which quantities must be fixed (the gauge), and why?
 
 **M4B-R10.** Decomposing an essential matrix gives four (R, t) candidates. How is the right one chosen?
 
-**M4B-R11.** A stereo rig has f = 720 px and a baseline of 0.54 m. A disparity error of 0.5 px: roughly what depth error does it cause at 10 m and at 40 m?
+**M4B-R11.** *(deep dive)* A stereo rig has f = 720 px and a baseline of 0.54 m. A disparity error of 0.5 px: roughly what depth error does it cause at 10 m and at 40 m?
 
 ## Self-check 2 — Apply
 
@@ -44,9 +44,9 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M4B-A05.** Compare your two-frame VO with your module 4 ICP on the same consecutive frames. Which gives the better rotation, which the better translation, and why?
 
-**M4B-A06.** How much did bundle adjustment change the reprojection RMS and the pose errors on a typical pair, and on your worst pair? Why the difference?
+**M4B-A06.** *(deep dive)* How much did bundle adjustment change the reprojection RMS and the pose errors on a typical pair, and on your worst pair? Why the difference?
 
-**M4B-A07.** What median relative error did your stereo depth have against the LiDAR, and how did the absolute error change between 10 m and 40 m?
+**M4B-A07.** *(deep dive)* What median relative error did your stereo depth have against the LiDAR, and how did the absolute error change between 10 m and 40 m?
 
 ## Explain to your mentor
 - Walk through eq. 7 of the KITTI paper on your overlay: point out a depth edge that lines up with an object edge, and say what each matrix does.

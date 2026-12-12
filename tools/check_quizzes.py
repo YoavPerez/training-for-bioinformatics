@@ -10,6 +10,12 @@ For every modules/m*/quiz/ and modules/phase_gates/ (phase gates and skip tests)
   * ids of each series (e.g. M3-R, M3-A, PA-) are numbered 01, 02, ... in order of appearance, in both files
   * every answer points to a resource ("See: <links.yaml id>") that exists
   * answers stay short (no teaching prose): at most MAX_ANSWER_CHARS before the pointer
+
+Basic tier and deep dive (module READMEs, module quizzes and phase gates):
+  * every module README has the effort header ("**Effort:** basic ~N days"), "### Basic reading",
+    "### Deep-dive reading", "### Basic" and "### Deep dive"
+  * a question not tagged *(deep dive)* must not point to a resource that the module lists only under its
+    Deep-dive reading (for phase gates: a resource that no module lists under its Basic reading)
 """
 
 import re
@@ -21,11 +27,77 @@ import yaml
 REPO = Path(__file__).resolve().parents[1]
 ID = re.compile(r"\*\*((?:M\d[A-Z]?-[RA]|P[A-D]-|S[A-D]-)\d{2})\.\*\*")
 MAX_ANSWER_CHARS = 220
+DEEP_TAG = "*(deep dive)*"
+URL = re.compile(r"https?://[^\s<>()\[\]\"'`]+")
+TIER_HEADINGS = ["### Basic reading", "### Deep-dive reading", "\n### Basic\n", "\n### Deep dive\n"]
+EFFORT = re.compile(r"\*\*Effort:\*\* basic ~(\d+(?:\.\d+)?) days?")
 SECTIONS = ["## Self-check 1 — Readiness", "## Self-check 2 — Apply", "## Explain to your mentor"]
 
 
 def link_ids() -> set[str]:
     return {link["id"] for link in yaml.safe_load((REPO / "resources" / "links.yaml").read_text())["links"]}
+
+
+def url_ids() -> dict[str, str]:
+    links = yaml.safe_load((REPO / "resources" / "links.yaml").read_text())["links"]
+    return {link["url"].rstrip("/"): link["id"] for link in links}
+
+
+def section(text: str, heading: str) -> str:
+    """Text from a '### heading' line to the next '## ' or '### ' heading."""
+    start = text.index(heading) + len(heading)
+    nxt = re.search(r"^#{2,3} ", text[start:], re.MULTILINE)
+    return text[start : start + nxt.start()] if nxt else text[start:]
+
+
+def reading_ids(readme: Path, urls: dict[str, str]) -> tuple[set[str], set[str]]:
+    """(ids under Basic reading, ids under Deep-dive reading) of a module README."""
+    text = readme.read_text(encoding="utf-8")
+    found = []
+    for heading in ("### Basic reading", "### Deep-dive reading"):
+        found.append({urls[u.rstrip("/.,;")] for u in URL.findall(section(text, heading)) if u.rstrip("/.,;") in urls})
+    return found[0], found[1]
+
+
+OTHER_DEEP = re.compile(r"module \d+b?'?s? deep[ -]dive", re.IGNORECASE)
+
+
+def check_readme_tiers(readme: Path) -> list[str]:
+    text = readme.read_text(encoding="utf-8")
+    rel = readme.relative_to(REPO)
+    errs = [f"{rel}: missing '{h.strip()}'" for h in TIER_HEADINGS if h not in text]
+    if not EFFORT.search(text):
+        errs.append(f"{rel}: missing effort header '**Effort:** basic ~N days'")
+    # Deep dives are independent: each names what it needs, and that is basic work only.
+    deep = section(text, "\n### Deep dive\n") if "\n### Deep dive\n" in text else ""
+    if deep and "**Needs:**" not in deep:
+        errs.append(f"{rel}: the deep dive has no '**Needs:**' line")
+    for m in OTHER_DEEP.finditer(deep):
+        errs.append(f"{rel}: the deep dive depends on '{m.group(0)}'; a deep dive needs only the basic tier")
+    return errs
+
+
+def deep_tagged(questions: Path) -> set[str]:
+    out = set()
+    for line in questions.read_text(encoding="utf-8").splitlines():
+        m = ID.search(line)
+        if m and line[m.end() :].lstrip().startswith(DEEP_TAG):
+            out.add(m.group(1))
+    return out
+
+
+def check_basic_pointers(questions: Path, answer_file: Path, deep_only: set[str], where: str) -> list[str]:
+    """Basic (untagged) questions must not point to deep-dive-only reading."""
+    errs = []
+    tagged = deep_tagged(questions)
+    for i, lines in answers(answer_file).items():
+        m = re.search(r"See:\s*([a-z0-9_]+)", lines[0])
+        if m and i not in tagged and m.group(1) in deep_only:
+            errs.append(
+                f"{answer_file.relative_to(REPO)}: {i} is a basic question but points to '{m.group(1)}', which is "
+                f"deep-dive reading only ({where}): tag the question {DEEP_TAG} or move the reading to Basic"
+            )
+    return errs
 
 
 def answers(path: Path) -> dict[str, list[str]]:
@@ -90,18 +162,33 @@ def check_pair(questions: Path, answer_file: Path, ids: set[str], module: bool) 
 
 def main() -> int:
     ids = link_ids()
+    urls = url_ids()
     errs = []
     count = 0
+    all_basic: set[str] = set()
+    all_deep: set[str] = set()
     for module in sorted((REPO / "modules").glob("m[0-9]*_*")):
         q = module / "quiz" / "self_check.md"
         if not q.exists():
             errs.append(f"{module.name}: missing quiz/self_check.md")
             continue
-        errs += check_pair(q, module / "quiz" / "self_check_answers.md", ids, module=True)
+        answers_file = module / "quiz" / "self_check_answers.md"
+        errs += check_pair(q, answers_file, ids, module=True)
+        readme_errs = check_readme_tiers(module / "README.md")
+        errs += readme_errs
+        if not readme_errs:
+            basic, deep = reading_ids(module / "README.md", urls)
+            all_basic |= basic
+            all_deep |= deep
+            if answers_file.exists():
+                errs += check_basic_pointers(q, answers_file, deep - basic, module.name)
         count += 1
     gates = REPO / "modules" / "phase_gates"
     for gate in sorted(gates.glob("phase_?.md")) + sorted(gates.glob("skip_?.md")):
-        errs += check_pair(gate, gate.with_name(gate.stem + "_answers.md"), ids, module=False)
+        answers_file = gate.with_name(gate.stem + "_answers.md")
+        errs += check_pair(gate, answers_file, ids, module=False)
+        if gate.stem.startswith("phase_") and answers_file.exists():
+            errs += check_basic_pointers(gate, answers_file, all_deep - all_basic, "in every module")
         count += 1
     for e in errs:
         print("ERROR", e)

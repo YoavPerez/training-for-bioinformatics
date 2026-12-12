@@ -46,7 +46,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M3-A06.** On the MILUV recording, is every gyro axis white-noise dominated around τ = 1 s? How can you tell from the plot, and what does that mean for a two-parameter (N, K) fit?
 
-**M3-A07.** In your GNSS-error experiment, which variant hurt more, and which one left the 3σ bound more often? What does the filter model that explains the difference?
+**M3-A07.** *(deep dive)* In your GNSS-error experiment, which variant hurt more, and which one left the 3σ bound more often? What does the filter model that explains the difference?
 
 ## Explain to your mentor
 - Show your Allan plot and explain each region of the curve.

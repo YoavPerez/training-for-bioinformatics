@@ -19,6 +19,7 @@ addopts = "--import-mode=importlib"
 markers = [
   "data: needs the KITTI sample (python data/download.py --sample)",
   "build: needs the C++ build directory (cmake --build build)",
+  "deep: deep-dive tier (python tools/module_tests.py --tier deep); unmarked tests are the basic tier",
 ]
 
 [tool.ruff]

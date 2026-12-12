@@ -20,7 +20,7 @@ Take this **before** starting module 4, only if you think you already know the m
 
 **SC-07.** Compared with a LiDAR, what does one camera give and not give? What does a stereo pair add, and where does stereo depth stop being useful?
 
-**SC-08.** What does bundle adjustment minimize, and why must some quantities be fixed before it can be solved?
+**SC-08.** *(deep dive)* What does bundle adjustment minimize, and why must some quantities be fixed before it can be solved?
 
 ## Module 5 — Odometry to SLAM with factor graphs
 

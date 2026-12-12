@@ -10,7 +10,7 @@ Take this **before** starting module 0b, only if you think you already know the 
 
 **SA-03.** A test passes in a Debug build and fails only in Release (`-O2`). Name two classes of bug that behave like this, and the tool you would reach for first.
 
-**SA-04.** Your library's public header includes Eigen. A target that links your library fails with "Eigen/Dense: No such file". What is wrong in the library's CMake, and why is target-based CMake designed to make this explicit?
+**SA-04.** *(deep dive)* Your library's public header includes Eigen. A target that links your library fails with "Eigen/Dense: No such file". What is wrong in the library's CMake, and why is target-based CMake designed to make this explicit?
 
 **SA-05.** In a sensor pipeline, give one example each of a failure you would report with `std::optional`, one with an exception, and one with an `assert`, and say what separates the three.
 

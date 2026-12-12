@@ -1,4 +1,4 @@
-"""Module 0b acceptance tests (Python side): the CMake exercise."""
+"""Module 0b acceptance tests (Python side, deep dive): the CMake exercise."""
 
 import os
 import re
@@ -15,6 +15,7 @@ def cmakelists(repo_root):
     return (repo_root / EXERCISE / "CMakeLists.txt").read_text()
 
 
+@pytest.mark.deep
 def test_cmake_uses_targets_not_directory_commands(cmakelists):
     code = "\n".join(line.split("#", 1)[0] for line in cmakelists.splitlines())
     for banned in ["include_directories(", "link_libraries(", "add_compile_options(", "add_definitions("]:
@@ -31,6 +32,7 @@ def test_cmake_uses_targets_not_directory_commands(cmakelists):
     assert re.search(r"find_package\(Eigen3[^)]*NO_MODULE", code)
 
 
+@pytest.mark.deep
 def test_cmake_project_builds_and_tests_pass(repo_root, tmp_path):
     if shutil.which("cmake") is None:
         pytest.skip("cmake not installed")

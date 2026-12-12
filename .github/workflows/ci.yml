@@ -76,7 +76,8 @@ jobs:
       - run: ctest --test-dir build -L '^smoke$' --output-on-failure
       - run: pip install -e . && pytest -q pipeline/python/tests
 
-  # One job per module. Modules you have not finished yet are red; that is expected.
+  # One job per module. Modules you have not finished yet are red; that is expected. The job tests the basic tier;
+  # the deep-dive step is informational (it never turns the job red, and modules without deep-dive tests skip it).
   module:
     needs: image
     runs-on: ubuntu-24.04
@@ -100,4 +101,9 @@ jobs:
           key: kitti-sample-${{ hashFiles('data/download.py') }}
       - run: python data/download.py --sample
       - run: pip install -e .
-      - run: infra/ci/test_module.sh ${{ matrix.module }}
+      - name: basic tier
+        run: infra/ci/test_module.sh ${{ matrix.module }}
+      - name: deep dive (optional)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: infra/ci/test_module.sh ${{ matrix.module }} deep

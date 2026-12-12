@@ -26,7 +26,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M2-R08.** For a 3-D position error with a consistent filter, what value should the NEES average to?
 
-**M2-R09.** Keshav's first pass over a paper takes 5–10 minutes. What decision is it for, and why make that decision before reading the whole paper?
+**M2-R09.** *(deep dive)* Keshav's first pass over a paper takes 5–10 minutes. What decision is it for, and why make that decision before reading the whole paper?
 
 **M2-R10.** The EKF linearizes the motion and measurement models once per step. Describe a situation where that is a poor approximation, and name one filter family that handles it better.
 
@@ -47,4 +47,4 @@ Answer every question in writing **before** opening the answers file. Then score
 ## Explain to your mentor
 - Walk through one predict + update cycle of your 3-D ESKF on a whiteboard, with the dimensions of every matrix.
 - How did you decide that your filter is consistent, and what would an overconfident filter look like in your plots?
-- Present your paper summary in 3 minutes.
+- *(deep dive)* Present your paper summary in 3 minutes.

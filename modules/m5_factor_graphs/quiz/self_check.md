@@ -26,13 +26,13 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M5-R08.** Why does the information matrix of a SLAM problem stay sparse, and why does that matter?
 
-**M5-R09.** A fixed-lag smoother marginalizes out the poses that fall out of its window. What does that do to the sparsity of the remaining problem, and why?
+**M5-R09.** *(deep dive)* A fixed-lag smoother marginalizes out the poses that fall out of its window. What does that do to the sparsity of the remaining problem, and why?
 
-**M5-R10.** Why does a sliding-window smoother usually beat an EKF on the same data, and what does it give up compared with full batch smoothing?
+**M5-R10.** *(deep dive)* Why does a sliding-window smoother usually beat an EKF on the same data, and what does it give up compared with full batch smoothing?
 
 ## Self-check 2 — Apply
 
-**M5-A01.** On your two full drives, how did odometry-only, +GNSS, +GNSS+IMU and the ESKF rank by ATE RMSE? Were the differences larger than the confidence intervals?
+**M5-A01.** On your full drive (and the second one, if you did the deep dive), how did odometry-only, +GNSS, +GNSS+IMU and the ESKF rank by ATE RMSE? Were the differences larger than the confidence intervals?
 
 **M5-A02.** On the short CI sample, adding GNSS can make the result worse than odometry alone, especially without alignment. Why?
 
