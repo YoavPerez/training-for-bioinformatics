@@ -3,12 +3,12 @@
 Answers and pointers only. If you missed one, read the pointer, not just the answer.
 
 ## Self-check 1 — Readiness
-**M3-R01.** −½ for white noise, +½ for random walk. See: kalibr_imu_noise — "From the Allan standard deviation (AD)"
-**M3-R02.** N at τ = 1 s; K at τ = 3 s. See: kalibr_imu_noise — "From the Allan standard deviation (AD)"
-**M3-R03.** rad/s/√Hz and rad/s²/√Hz. See: kalibr_imu_noise — "The Noise Model Parameters in Kalibr"
-**M3-R04.** E.g. ionosphere, troposphere, clocks/orbits, multipath; multipath (and blockage) dominates in canyons and forests. See: navipedia_multipath — whole page
-**M3-R05.** Corrections from a nearby base station (carrier phase); centimetre level. See: navipedia_rtk — whole page
-**M3-R06.** PPP uses global precise orbit/clock products, no local base station; RTK needs a base nearby. See: navipedia_ppp — whole page
+**M3-R01.** Averaging n ∝ τ independent samples divides σ by √n: slope −½. A random walk grows as √τ: slope +½. Flat: bias instability. See: kalibr_imu_noise — "From the Allan standard deviation (AD)"
+**M3-R02.** At τ = 1 s, σ = N. If the data start later, extend the fitted −½ line back to τ = 1 s, or compute N = σ(τ)·√τ at any τ in the white-noise region. (Likewise σ = K·√(τ/3) for the +½ line, which gives K at τ = 3 s.) See: kalibr_imu_noise — "From the Allan standard deviation (AD)"
+**M3-R03.** N: rad/s/√Hz (= rad/√s); K: rad/s²/√Hz. 0.15 °/√h = 0.15 · (π/180) / 60 rad/√s ≈ 4.4 × 10⁻⁵ rad/s/√Hz (√h = 60 √s). See: kalibr_imu_noise — "The Noise Model Parameters in Kalibr"
+**M3-R04.** Multipath and NLOS reflections. Atmospheric errors are smooth over km and minutes, so they do not jump; multipath stays correlated in one geometry. See: navipedia_multipath — whole page
+**M3-R05.** It lost its fixed carrier-phase ambiguities and ran a float solution until it re-fixed. RTK needs a nearby base station's corrections and fixed ambiguities. See: navipedia_rtk — whole page
+**M3-R06.** PPP: precise orbit and clock products, no local base, works post-processed. RTK needs a nearby base. PPP costs a long convergence time (tens of minutes). See: navipedia_ppp — whole page
 **M3-R07.** 3° ≈ 0.052 rad → about 2 m at 40 m. See: stachniss_lidar_odometry_5min — motion distortion
 **M3-R08.** `T_ref_i = inverse(T_world_sensor(t_ref)) * T_world_sensor(t_i)`, then `p_ref = T_ref_i * p_i`. See: modern_robotics — Ch. 3.3.1
 **M3-R09.** Long averaging times are needed to see the random-walk region; motion would add signal. See: kalibr_imu_noise — "How to Obtain the Parameters for your IMU"

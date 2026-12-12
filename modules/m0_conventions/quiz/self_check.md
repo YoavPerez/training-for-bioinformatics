@@ -1,6 +1,6 @@
 # Module 0 — Self-check
 
-Answer every question in writing **before** opening the answers file. Then score yourself:
+Answer every question in writing **before** opening the answers file. The questions ask you to *use* the ideas (predict, derive, diagnose, explain a result), not to recall the resources. Answer in your own words, with a sketch or an equation where it helps. Then score yourself:
 
 | Score (per section) | What to do |
 |---|---|
@@ -10,7 +10,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 ## Self-check 1 — Readiness
 
-**M0-R01.** In the KITTI IMU/vehicle frame (x forward, z up), which direction does the y axis point?
+**M0-R01.** The KITTI IMU frame is right-handed with x forward and z up. Work out where y points. A colleague's plot shows the wall on the car's left at negative y: which mistake would you suspect?
 
 **M0-R02.** An odometry frame and a globally corrected map frame: which one is continuous (no jumps) but drifts over time, and which one can jump when a correction arrives?
 
@@ -18,7 +18,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M0-R04.** A quaternion is written (w, x, y, z) = (0.7071, 0, 0, 0.7071) in Hamilton convention. About which axis does it rotate, and by how many degrees?
 
-**M0-R05.** Name one difference between the Hamilton and the JPL quaternion conventions.
+**M0-R05.** You feed quaternions from a JPL-convention library into Hamilton-convention code. Rotations about a single axis still come out right. Why does the bug hide there, and which test would expose it?
 
 **M0-R06.** Why must `CONVENTIONS.md` state the quaternion storage order explicitly? Give one place in this stack where two tools disagree about it, and what the bug looks like.
 
@@ -30,7 +30,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 ## Self-check 2 — Apply
 
-**M0-A01.** In the sample drive, how many velodyne scans are there, and roughly how long does the drive last (in seconds)?
+**M0-A01.** From the sample's velodyne scan count and its timestamps, what scan rate do you get? Does it match the sensor's nominal rate, and how would one dropped scan show up in what you computed?
 
 **M0-A02.** The OXTS timestamps and the velodyne timestamps of the same frame index are not identical. Roughly how large is the offset in the sample? Which file did you read to find out?
 
@@ -38,7 +38,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M0-A04.** KITTI's calibration file `calib_imu_to_velo.txt` contains R and T. Using the convention in your `CONVENTIONS.md`, what is the name of the transform it describes?
 
-**M0-A05.** You built the image twice a week apart and got different numpy versions. Which file in this repo prevents that, and what mechanism does it use?
+**M0-A05.** You built the image twice, a week apart, and got different numpy versions. Explain why, and what must be true of the dependency list and of the base image for two builds to give the same environment.
 
 ## Explain to your mentor
 - Walk through `T_world_lidar` vs `T_lidar_world`: which one do you use to put a LiDAR point on the map, and why?

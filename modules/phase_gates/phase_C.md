@@ -1,6 +1,6 @@
 # Phase gate C — Mapping core (modules 4, 4b, 5, 6, 6b)
 
-Closed-book, 55 minutes. Score yourself with `phase_C_answers.md`.
+Closed-book, 55 minutes. Score yourself with `phase_C_answers.md`. The questions ask you to *use* the ideas (predict, derive, diagnose, explain a result), not to recall the resources. Answer in your own words, with a sketch or an equation where it helps.
 
 **PC-01.** Derive the Jacobian row of a point-to-plane residual with respect to a left rotation perturbation w.
 

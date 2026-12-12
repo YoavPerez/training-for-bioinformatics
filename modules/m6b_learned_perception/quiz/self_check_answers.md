@@ -11,7 +11,7 @@ Answers and pointers only. If you missed one, read the pointer, not just the ans
 **M6B-R06.** Neighbouring scans are near duplicates, so the test scans have near copies in training: nonindependence of train and test (L3.2), close to duplicates (L1.4). See: leakage_paper — Section 2.4
 **M6B-R07.** Overfitting (train/val gap: check the loss on held-out data) or a train/test mismatch, e.g. a bug in the evaluation or the labels (check a baseline). See: karpathy_recipe — "Overfit" and "Set up the end-to-end training/evaluation skeleton"
 **M6B-R08.** Training is random (initialization, batches), so one run can be lucky. Seeds are like technical replicates; drives are like biological ones and test generalization. See: statistics_done_wrong — "Pseudoreplication: choose your data wisely"
-**M6B-R09.** The baseline shows what "good" means and that the evaluation works; overfitting one batch shows the model and loss can learn at all, before you tune anything. See: karpathy_recipe — steps 2 and 3
+**M6B-R09.** (a) What "good" means and that the evaluation works; (b) that model and loss can learn. If (b) fails: wrong triplets, a loss sign, detached tensors, learning rate. See: karpathy_recipe — steps 2 and 3
 **M6B-R10.** No training data or retraining needed, predictable behaviour in new environments, cheap to run, easy to debug. Learned models can fail silently under distribution shift. See: d2l_book — 3.6 "Environment and Distribution Shift"
 
 ## Self-check 2 — Apply

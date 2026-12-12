@@ -1,6 +1,6 @@
 # Module 1 — Self-check
 
-Answer every question in writing **before** opening the answers file. Then score yourself:
+Answer every question in writing **before** opening the answers file. The questions ask you to *use* the ideas (predict, derive, diagnose, explain a result), not to recall the resources. Answer in your own words, with a sketch or an equation where it helps. Then score yourself:
 
 | Score (per section) | What to do |
 |---|---|
@@ -10,7 +10,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 ## Self-check 1 — Readiness
 
-**M1-R01.** What are the two defining properties of a rotation matrix R? What is R⁻¹?
+**M1-R01.** A calibration file gives a 3×3 matrix M with MᵀM ≈ I but det M = −1. Can it be the rotation part of a transform? What would it do to a point cloud, and what do you check before using any rotation you load?
 
 **M1-R02.** Given T_a_b = (R, t), write the rotation and translation parts of T_b_a.
 
@@ -22,7 +22,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M1-R06.** Quaternions q and −q: do they represent the same rotation? What goes wrong in a naive SLERP between q₀ and q₁ when q₀·q₁ < 0?
 
-**M1-R07.** Name the three steps to convert a WGS84 fix (lat, lon, h) into a local ENU position relative to a reference fix.
+**M1-R07.** A colleague's GNSS → ENU code converts the fix and the reference fix to ECEF, subtracts them and stops there. What does the resulting "ENU" trajectory of a 1 km drive look like, and which step is missing?
 
 **M1-R08.** Does the ECEF → ENU rotation matrix depend on the reference latitude, the longitude, the height, or which of these?
 

@@ -5,14 +5,14 @@ Answers and pointers only. If you missed one, read the pointer, not just the ans
 ## Self-check 1 — Readiness
 **M4B-R01.** u = fx·X/Z + cx, v = fy·Y/Z + cy. The depth: every point on the ray through the pixel gives the same (u, v). See: stachniss_pcv_camera — "Calibration Matrix"
 **M4B-R02.** Tr_velo_to_cam: the rigid pose LiDAR → camera; R_rect_00: rotation onto the common stereo plane; P_rect_00: intrinsics. Applied P·R·Tr·x. A remount changes Tr (and R_rect). See: kitti_ijrr — Section IV-C, eq. 7
-**M4B-R03.** F: 7 (3×3, up to scale, rank 2). E: 5 (relative rotation 3 + translation direction 2); E has known intrinsics, F does not. See: stachniss_pcv_fundamental — "Which Parameters Can We Obtain and Which Not?"
+**M4B-R03.** E: rotation 3 + translation direction 2 = 5 (no scale). F = K⁻ᵀEK⁻¹ also absorbs the intrinsics: 3×3, up to scale, rank 2 = 7. Without intrinsics: F only. See: stachniss_pcv_fundamental — "Which Parameters Can We Obtain and Which Not?"
 **M4B-R04.** Pixel values ~1000 make the linear system ill-conditioned. Shift each point set to centroid 0 and scale to mean distance √2, then undo it on F. See: stachniss_pcv_fe_direct — "Conditioning/Normalization"
 **M4B-R05.** The match lies on one line in image 2, the epipolar line l₂ = F x₁; the search becomes 1-D. See: stachniss_pcv_epipolar — "Epipoles and Epipolar Lines"
 **M4B-R06.** Scaling the scene and the translation by the same factor gives identical images, so E (and t) is known only up to scale. See: vo_tutorial_part1 — "Motion Estimation"
-**M4B-R07.** N = log(1 − 0.999) / log(1 − 0.5ˢ): about 218 for s = 5 and about 1765 for s = 8. See: stachniss_pcv_ransac — "How to Choose the Parameters?"
-**M4B-R08.** Binary (oriented FAST + rotated BRIEF); Hamming distance; matches whose best distance is not clearly smaller than the second best (ambiguous). See: opencv_matcher — "Brute-Force Matching with SIFT Descriptors and Ratio Test"
+**M4B-R07.** One sample is all-inlier with probability wˢ, so all N samples fail with (1 − wˢ)ᴺ = 1 − p, giving N = log(1 − p) / log(1 − wˢ): about 218 for s = 5 and about 1765 for s = 8. See: stachniss_pcv_ransac — "How to Choose the Parameters?"
+**M4B-R08.** Identical windows give near-identical descriptors. The ratio test drops matches whose best is not clearly better than the second best. ORB is binary: Hamming counts bits. See: opencv_matcher — "Brute-Force Matching with SIFT Descriptors and Ratio Test"
 **M4B-R09.** The sum of squared reprojection errors over all poses and points. Fix camera 1's pose and the scale (e.g. |t| = 1): the error does not change under them. See: stachniss_pcv_ba2 — "BA Without Control Points"
-**M4B-R10.** Triangulate a point with each candidate; keep the one that puts the points in front of both cameras (cheirality). See: vo_tutorial_part1 — "Extracting R and t from E"
+**M4B-R10.** Two rotations × two signs of t. Keep the one that puts triangulated points in front of both cameras. Unreliable for tiny baselines vs depth (near-pure rotation). See: vo_tutorial_part1 — "Extracting R and t from E"
 **M4B-R11.** z = f·b/d, so Δz ≈ z²·Δd/(f·b) with f·b ≈ 389 m·px: about 0.13 m at 10 m and 2 m at 40 m (quadratic in depth). See: stachniss_pcv_triangulation — "Height/Depth Precision"
 
 ## Self-check 2 — Apply

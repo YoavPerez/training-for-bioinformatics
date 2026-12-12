@@ -3,12 +3,12 @@
 Answers and pointers only. If you missed one, read the pointer, not just the answer.
 
 ## Self-check 1 — Readiness
-**M5-R01.** Variables and factors; a factor is a (probabilistic) constraint on the variables it connects. See: gtsam_intro — Section 1 "Factor Graphs"
-**M5-R02.** Front-end turns sensor data into constraints (odometry, loops); back-end optimizes them. See: dellaert_kaess — Ch. 1
+**M5-R01.** Variables x1, x2, x3. Factors: prior(x1), odom(x1, x2), odom(x2, x3), GNSS(x2). Each factor is a probabilistic constraint (a residual with a noise model) on the variables it connects. See: gtsam_intro — Section 1 "Factor Graphs"
+**M5-R02.** A front-end failure: the front-end produced the constraint. It can reject it (fitness or degeneracy checks); the back-end can limit the damage with a robust kernel or a covariance that reflects the degeneracy. See: dellaert_kaess — Ch. 1
 **M5-R03.** Without it the problem is invariant to a global transform (gauge freedom), so the system is singular. See: gtsam_intro — Section 4 "PoseSLAM"
 **M5-R04.** Avoids re-integrating raw IMU samples whenever the linearization point changes. See: forster_preintegration — Section VI
-**M5-R05.** Velocities at both keyframes and the IMU bias. See: gtsam_imufactor — whole page
-**M5-R06.** Filter: constant cost per step; smoother: re-linearizes past states, more accurate. See: dellaert_kaess — Ch. 2
+**M5-R05.** Velocities at both keyframes and the IMU bias: integrating accelerations needs the start velocity, and the raw measurements are biased. See: gtsam_imufactor — whole page
+**M5-R06.** A filter for the real-time estimate: constant cost per step. A smoother after the drive: it re-linearizes past states using all the data, so it is more accurate and consistent. See: dellaert_kaess — Ch. 2
 **M5-R07.** More, denser and older structure to match against, so less drift and fewer degenerate cases. See: kiss_icp_paper — Step 3
 **M5-R08.** Each factor touches few variables; sparse solvers make large problems tractable. See: dellaert_kaess — Ch. 3 "Exploiting Sparsity"
 **M5-R09.** Marginalizing a variable leaves one dense factor on all its neighbours (fill-in), so the remaining graph gets denser near the window edge. See: dellaert_kaess — Section 4.3 "The Concept of Fill-in", Ch. 5.3

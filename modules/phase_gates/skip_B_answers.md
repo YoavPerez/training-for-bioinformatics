@@ -9,7 +9,7 @@
 **SB-06.** Linear at first (velocity error), then quadratic or faster: tilt errors project gravity into horizontal acceleration and biases integrate twice. See: sola_eskf — Section 5.3
 
 ## Module 3 — Sensors in depth
-**SB-07.** −½: white noise (averaging helps); +½: rate random walk (bias drift). Hours of static data give long averaging times, and no motion signal mixes in. See: kalibr_imu_noise — "From the Allan standard deviation (AD)"
+**SB-07.** −½: white noise averages down; flat: bias instability; +½: bias random walk. Motion is real signal that does not average out; need static data, hours long. See: kalibr_imu_noise — "From the Allan standard deviation (AD)"
 **SB-08.** 0.3 °/√h = 0.3 · (π/180) / 60 rad/√s ≈ 8.7 × 10⁻⁵ rad/s/√Hz. See: kalibr_imu_noise — "From the Datasheet of the IMU"
 **SB-09.** Multipath and non-line-of-sight signals: biased and non-Gaussian, so σ is optimistic. Gate them (innovation χ² test) or use a robust kernel. See: navipedia_multipath — whole page
 **SB-10.** 3° per sweep ≈ 0.052 rad → about 2.6 m at 50 m. Deskewing needs a time per point and the motion over the sweep (IMU or a motion model). See: stachniss_lidar_odometry_5min — whole video

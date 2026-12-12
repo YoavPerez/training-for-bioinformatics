@@ -18,7 +18,7 @@ Take this **before** starting module 2, only if you think you already know the m
 
 ## Module 3 — Sensors in depth
 
-**SB-07.** On a log-log Allan deviation plot, what do slopes of −½ and +½ mean, and why does the analysis need hours of *static* data?
+**SB-07.** An Allan deviation plot falls with slope −½ up to τ = 20 s, flattens, then rises with slope +½. Explain each region physically, and why a recording taken while the car was moving would be useless for this analysis.
 
 **SB-08.** A gyro datasheet gives an angle random walk of 0.3 °/√h. Convert it to rad/s/√Hz.
 

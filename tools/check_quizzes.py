@@ -77,6 +77,24 @@ def check_readme_tiers(readme: Path) -> list[str]:
     return errs
 
 
+RECALL = re.compile(
+    r"\baccording to\b|\bstands? for\b|\b(?:is|are) (?:this|it|they) called\b|\brecommends?\b", re.IGNORECASE
+)
+
+
+def check_style(questions: Path) -> list[str]:
+    """Questions test knowledge, not memory: no 'what does X stand for', 'according to <author>' and the like."""
+    errs = []
+    for line in questions.read_text(encoding="utf-8").splitlines():
+        m = ID.search(line)
+        if m and RECALL.search(line):
+            errs.append(
+                f"{questions.relative_to(REPO)}: {m.group(1)} asks for recall ('{RECALL.search(line).group(0)}'); "
+                "ask the trainee to use the idea instead (predict, derive, diagnose, explain a result)"
+            )
+    return errs
+
+
 def deep_tagged(questions: Path) -> set[str]:
     out = set()
     for line in questions.read_text(encoding="utf-8").splitlines():
@@ -174,6 +192,7 @@ def main() -> int:
             continue
         answers_file = module / "quiz" / "self_check_answers.md"
         errs += check_pair(q, answers_file, ids, module=True)
+        errs += check_style(q)
         readme_errs = check_readme_tiers(module / "README.md")
         errs += readme_errs
         if not readme_errs:
@@ -187,6 +206,7 @@ def main() -> int:
     for gate in sorted(gates.glob("phase_?.md")) + sorted(gates.glob("skip_?.md")):
         answers_file = gate.with_name(gate.stem + "_answers.md")
         errs += check_pair(gate, answers_file, ids, module=False)
+        errs += check_style(gate)
         if gate.stem.startswith("phase_") and answers_file.exists():
             errs += check_basic_pointers(gate, answers_file, all_deep - all_basic, "in every module")
         count += 1

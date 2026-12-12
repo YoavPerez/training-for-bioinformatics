@@ -1,6 +1,6 @@
 # Phase gate A — Foundations (modules 0, 0b, 1)
 
-Closed-book, 45 minutes. Score yourself with `phase_A_answers.md`.
+Closed-book, 45 minutes. Score yourself with `phase_A_answers.md`. The questions ask you to *use* the ideas (predict, derive, diagnose, explain a result), not to recall the resources. Answer in your own words, with a sketch or an equation where it helps.
 
 **PA-01.** Write `T_world_lidar` in terms of `T_world_imu` and `T_lidar_imu`.
 
@@ -18,7 +18,7 @@ Closed-book, 45 minutes. Score yourself with `phase_A_answers.md`.
 
 **PA-08.** What is the size and structure of the Jacobian of `exp` at zero for SO(3)?
 
-**PA-09.** Name the ellipsoid, the input coordinates and the two Cartesian frames involved in turning a GNSS fix into a local map coordinate.
+**PA-09.** A teammate converts GNSS fixes to local metres by subtracting the reference latitude and longitude and multiplying by fixed metres per degree. Over a 2 km drive, does that work? When does it break, and what do the proper stages (WGS84 geodetic → ECEF → ENU at the reference) handle that it does not?
 
 **PA-10.** You move 1° of longitude east at latitude 60°. Roughly how many kilometres is that?
 

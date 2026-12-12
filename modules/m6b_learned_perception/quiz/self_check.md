@@ -1,6 +1,6 @@
 # Module 6b — Self-check
 
-Answer every question in writing **before** opening the answers file. Then score yourself:
+Answer every question in writing **before** opening the answers file. The questions ask you to *use* the ideas (predict, derive, diagnose, explain a result), not to recall the resources. Answer in your own words, with a sketch or an equation where it helps. Then score yourself:
 
 | Score (per section) | What to do |
 |---|---|
@@ -26,7 +26,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M6B-R08.** Why do you train with several seeds and report the spread, and how is a training seed different from a second drive as a replicate?
 
-**M6B-R09.** Before any real training, Karpathy recommends a dumb baseline and overfitting a single batch. What does each one tell you?
+**M6B-R09.** Before tuning anything, you (a) compute recall@1 of a trivial baseline and (b) try to drive the loss on a single batch close to zero. What does each result tell you, and what do you suspect if (b) fails?
 
 **M6B-R10.** *(deep dive)* Your learned descriptor beats Scan Context on drive 0027. Name two reasons you might still ship Scan Context in a product.
 

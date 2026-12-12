@@ -4,7 +4,7 @@
 **SA-01.** Movable, not copyable (unique_ptr). Write a copy constructor and copy assignment that clone `Impl`; default the moves and the destructor. See: cppref_rule_of_three — whole page
 **SA-02.** Aliasing (`m = m.transpose()`; use `transposeInPlace()` or `.eval()`), and `auto` holding an expression that outlives its operands (use concrete types). See: eigen_pitfalls — whole page
 **SA-03.** Undefined behaviour (uninitialized read, dangling reference, signed overflow) and data races; first tool: ASan + UBSan (TSan for races). See: asan_docs — introduction
-**SA-04.** Eigen is linked `PRIVATE`; it must be `PUBLIC` because the public header needs it. Usage requirements then propagate to every user. See: modern_cmake — "The Basics"
+**SA-04.** The rvalue binds to `const T&`, and copying a `unique_ptr` is deleted. Add `push(T&& x)` that moves into the slot (keeping `const T&` for copies), or take `T x` by value and move it in. See: cppcon_move_semantics — whole talk
 **SA-05.** optional: an expected "no result" (no loop found); exception: a broken precondition the caller must handle (unreadable calibration); assert: a programming error (non-unit quaternion). See: cpp_core_guidelines — "E: Error handling"
 
 ## Module 1 — 3D geometry, frames, geodesy

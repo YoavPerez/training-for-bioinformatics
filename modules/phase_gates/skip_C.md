@@ -4,7 +4,7 @@ Take this **before** starting module 4, only if you think you already know the m
 
 ## Module 4 — Point clouds and registration
 
-**SC-01.** Describe one iteration of point-to-plane ICP: what is associated with what, the residual, the size of the linear system, and how the pose is updated.
+**SC-01.** Your point-to-plane ICP iteration solves a 6×6 system. Where does each row of the Jacobian come from, why is the system 6×6 however many points you use, and how is its solution applied to the pose?
 
 **SC-02.** In which environments does point-to-plane ICP become degenerate, and how can you detect it from the linear system you solve?
 
@@ -16,11 +16,11 @@ Take this **before** starting module 4, only if you think you already know the m
 
 **SC-05.** A point is at (2, 1, 10) m in the camera frame; fx = fy = 700 px, cx = 600, cy = 180. Which pixel does it project to, and what about the point is lost?
 
-**SC-06.** List the steps from two images of one moving camera to a relative pose, and the job of RANSAC and of the cheirality check.
+**SC-06.** Your monocular VO reports a confident pose between two frames where the car stood still and a bus drove past. Walk through the pipeline (matching, RANSAC on E, decomposition, cheirality): where does it go wrong, and which check would catch it?
 
-**SC-07.** Compared with a LiDAR, what does one camera give and not give? What does a stereo pair add, and where does stereo depth stop being useful?
+**SC-07.** Compared with a LiDAR, what does one camera give and not give for odometry? Your monocular VO and your ICP disagree on one step: which of the two do you trust for the rotation and which for the translation, and why?
 
-**SC-08.** *(deep dive)* What does bundle adjustment minimize, and why must some quantities be fixed before it can be solved?
+**SC-08.** You run RANSAC with 5-point samples on matches with 30 % outliers, for a fixed 50 iterations. Estimate the probability that no sample is all-inlier. What changes with 8-point samples?
 
 ## Module 5 — Odometry to SLAM with factor graphs
 
@@ -28,7 +28,7 @@ Take this **before** starting module 4, only if you think you already know the m
 
 **SC-10.** Why does a smoother (factor graph) usually beat an EKF on the same data, and what does it cost?
 
-**SC-11.** What problem does IMU preintegration solve?
+**SC-11.** Without preintegration, what would the back-end have to do with the 100 IMU samples between two keyframes every time it re-linearizes, and why does that get expensive in a smoother? What does preintegration store instead?
 
 ## Module 6 — Loop closure, maps, evaluation
 
@@ -36,7 +36,7 @@ Take this **before** starting module 4, only if you think you already know the m
 
 **SC-13.** Why does a Cauchy (or Geman-McClure) kernel reject a grossly wrong loop that a Huber kernel only dampens?
 
-**SC-14.** ATE vs RPE: what does each measure, why is a trajectory aligned before ATE, and when must you not align?
+**SC-14.** On the same drive, pipeline A has ATE 3 m and RPE (100 m) 1 %; pipeline B has ATE 1 m and RPE 3 %. What does each do well and badly? Why do you align before ATE, and when must you not?
 
 **SC-15.** Configuration A has mean ATE 1.9 m and B 2.1 m, three runs each on one drive. What would you need before claiming A is better?
 

@@ -1,6 +1,6 @@
 # Module 3 — Self-check
 
-Answer every question in writing **before** opening the answers file. Then score yourself:
+Answer every question in writing **before** opening the answers file. The questions ask you to *use* the ideas (predict, derive, diagnose, explain a result), not to recall the resources. Answer in your own words, with a sketch or an equation where it helps. Then score yourself:
 
 | Score (per section) | What to do |
 |---|---|
@@ -10,17 +10,17 @@ Answer every question in writing **before** opening the answers file. Then score
 
 ## Self-check 1 — Readiness
 
-**M3-R01.** On a log-log Allan deviation plot, what slope does white noise have, and what slope does a bias random walk have?
+**M3-R01.** Explain why averaging white noise over τ makes the Allan deviation fall as τ^(−½), and why a bias random walk makes it rise as τ^(+½). What does a flat region between them mean?
 
-**M3-R02.** At which averaging time τ do you read the white-noise density N directly off its fitted line? At which τ do you read K off its line?
+**M3-R02.** Starting from σ(τ) = N/√τ for white noise, show why you read N off the fitted line at τ = 1 s. If your plot only starts at τ = 2 s, how do you still get N?
 
-**M3-R03.** What are the units of a gyroscope's white-noise density and of its bias random walk?
+**M3-R03.** From what N and K describe (rate white noise and the random walk of the bias), derive their units for a gyroscope. A datasheet gives N as 0.15 °/√h: convert it.
 
-**M3-R04.** Name three GNSS error sources and say which one typically dominates in an urban canyon or a forest.
+**M3-R04.** Your GNSS fixes are good on an open road but jump by several metres between tall buildings, although the receiver still tracks eight satellites. Which error source is the likely cause? Why can't ionosphere or troposphere errors explain the jumps, and why does averaging over a longer time help little?
 
-**M3-R05.** What does RTK need that standalone GNSS does not, and roughly what accuracy does it reach once ambiguities are fixed?
+**M3-R05.** An RTK receiver reports σ = 2 cm, then σ = 40 cm for a few minutes after you drive under a bridge, then 2 cm again. What happened, and what does RTK need that standalone GNSS does not?
 
-**M3-R06.** What is the difference between PPP and RTK in terms of infrastructure?
+**M3-R06.** You map a remote forest with no base station and no mobile coverage, and you may post-process afterwards. Can you use RTK or PPP, and what does your choice cost you?
 
 **M3-R07.** A spinning LiDAR takes 0.1 s per revolution and the vehicle turns at 30°/s. How far is a point 40 m away displaced by the rotation between the start and end of the sweep (order of magnitude)?
 

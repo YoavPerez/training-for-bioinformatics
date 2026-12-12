@@ -10,7 +10,7 @@ Take this **before** starting module 0b, only if you think you already know the 
 
 **SA-03.** A test passes in a Debug build and fails only in Release (`-O2`). Name two classes of bug that behave like this, and the tool you would reach for first.
 
-**SA-04.** *(deep dive)* Your library's public header includes Eigen. A target that links your library fails with "Eigen/Dense: No such file". What is wrong in the library's CMake, and why is target-based CMake designed to make this explicit?
+**SA-04.** A `RingBuffer<T>` has only `void push(const T& x)`, which copies `x` into a slot. Why does `RingBuffer<std::unique_ptr<Scan>>::push(std::move(p))` fail to compile, and what do you change so that `push` works for move-only types and does not copy needlessly for copyable ones?
 
 **SA-05.** In a sensor pipeline, give one example each of a failure you would report with `std::optional`, one with an exception, and one with an `assert`, and say what separates the three.
 

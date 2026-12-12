@@ -62,8 +62,8 @@ Task: training with the same seed must give the same losses (a test checks it). 
 - [ ] Descriptor images (revisit pair, far pair) with your notes
 - [ ] Results table: untrained network, leaky split and drive split (3 seeds each), with Scan Context on the same queries, and your predictions
 - [ ] Outcome plot and two explained failure cases
-- [ ] Deep dive: ablation with prediction (3 seeds for a training change); two more failure cases; the learned-features note
 - [ ] Saved and reloaded checkpoint reproducing the main result
+- [ ] Deep dive: ablation with prediction (3 seeds for a training change); two more failure cases; the learned-features note
 
 ### Acceptance criteria
 - Tests in `tests/` pass in CI (`python tools/module_tests.py m6b`).

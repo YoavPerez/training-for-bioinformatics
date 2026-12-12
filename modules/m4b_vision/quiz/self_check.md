@@ -1,6 +1,6 @@
 # Module 4b — Self-check
 
-Answer every question in writing **before** opening the answers file. Then score yourself:
+Answer every question in writing **before** opening the answers file. The questions ask you to *use* the ideas (predict, derive, diagnose, explain a result), not to recall the resources. Answer in your own words, with a sketch or an equation where it helps. Then score yourself:
 
 | Score (per section) | What to do |
 |---|---|
@@ -14,7 +14,7 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M4B-R02.** Drawing a LiDAR point on a KITTI image takes an extrinsic, a rectifying rotation and a projection. What does each one encode, and which of them would change if someone remounted the camera?
 
-**M4B-R03.** How many degrees of freedom do the fundamental matrix and the essential matrix have? Why the difference?
+**M4B-R03.** Where do the essential matrix's degrees of freedom come from, and why does the fundamental matrix have more? Which of the two can you estimate if the camera intrinsics are unknown?
 
 **M4B-R04.** *(deep dive)* Why must pixel coordinates be normalized before the linear eight-point algorithm, and to what?
 
@@ -22,13 +22,13 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M4B-R06.** Why can a single moving camera recover the direction of its translation between two frames but not its length?
 
-**M4B-R07.** With 50 % outliers, how many RANSAC iterations give a 99.9 % chance of at least one all-inlier sample, for 5-point samples and for 8-point samples?
+**M4B-R07.** Derive the number of RANSAC iterations N needed for probability p of drawing at least one all-inlier sample, with inlier ratio w and sample size s. With 50 % outliers and p = 99.9 %, compute N for 5-point and for 8-point samples.
 
-**M4B-R08.** What kind of descriptor is ORB, which distance compares two ORB descriptors, and what does Lowe's ratio test reject?
+**M4B-R08.** On a facade with many identical windows, your ORB matches give a bad essential matrix. Why do repeated structures break descriptor matching, how does Lowe's ratio test help, and why are ORB descriptors compared with the Hamming distance?
 
 **M4B-R09.** *(deep dive)* What does bundle adjustment minimize? For two views from one camera, which quantities must be fixed (the gauge), and why?
 
-**M4B-R10.** Decomposing an essential matrix gives four (R, t) candidates. How is the right one chosen?
+**M4B-R10.** Decomposing E gives four (R, t) candidates. Why four, how do you pick the right one, and when does that test become unreliable?
 
 **M4B-R11.** *(deep dive)* A stereo rig has f = 720 px and a baseline of 0.54 m. A disparity error of 0.5 px: roughly what depth error does it cause at 10 m and at 40 m?
 

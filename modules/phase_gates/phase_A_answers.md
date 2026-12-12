@@ -8,7 +8,7 @@
 **PA-06.** (π, 0, 0); not unique: (−π, 0, 0) is equally valid. See: micro_lie — Appendix B-A
 **PA-07.** q and −q are the same rotation; without the flip SLERP takes the long way round. See: sola_eskf — Section 2.7
 **PA-08.** 3×3 identity (the right Jacobian at zero). See: micro_lie — Appendix B-C
-**PA-09.** WGS84 ellipsoid; ECEF, then local ENU (plus the geodetic lat/lon/h input). See: navipedia_ecef_enu — whole page
+**PA-09.** Usable near the reference if it uses cos(lat). It ignores curvature (≈ d²/2R, 0.3 m at 2 km) and height; geodetic → ECEF → ENU is exact at any distance. See: navipedia_ecef_enu — whole page
 **PA-10.** About 111 km × cos 60° ≈ 56 km. See: navipedia_geodetic_ecef — "From Ellipsoidal to Cartesian coordinates"
 **PA-11.** An inverted or missing IMU–LiDAR extrinsic (offset ≈ its 1.2 m lever arm), a different ENU origin, or a yaw/quaternion convention mix-up. Check with a known point and the transform chain. See: modern_robotics — Ch. 3.3.1
 **PA-12.** The world/map frame and its origin; positions from different origins cannot be compared or fused. See: navipedia_ecef_enu — whole page

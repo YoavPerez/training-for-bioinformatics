@@ -1,6 +1,6 @@
 # Module 7 — Self-check
 
-Answer every question in writing **before** opening the answers file. Then score yourself:
+Answer every question in writing **before** opening the answers file. The questions ask you to *use* the ideas (predict, derive, diagnose, explain a result), not to recall the resources. Answer in your own words, with a sketch or an equation where it helps. Then score yourself:
 
 | Score (per section) | What to do |
 |---|---|
@@ -12,13 +12,13 @@ Answer every question in writing **before** opening the answers file. Then score
 
 **M7-R01.** Your workflow must run over a list of sequences that is only known at run time (e.g. every prepared folder on the volume). How does the fan-out get that list, and why should it not be written into the template?
 
-**M7-R02.** How do two Argo steps exchange a file?
+**M7-R02.** Step A of your workflow writes `metrics.json` in its pod; step B, in another pod, needs the file. Why can't B just read the path A wrote to, and what are two ways to hand the file over?
 
 **M7-R03.** Why should a container image never be referenced as `:latest` in a reproducible pipeline?
 
-**M7-R04.** What does "test size" (small/medium/large) mean in Google's testing vocabulary, and where does a full pipeline run on sample data fit?
+**M7-R04.** Your full-pipeline test on the sample takes 6 minutes, reads files and starts threads. Why should it not run in the same job as the unit tests, and what runs on every commit instead?
 
-**M7-R05.** Name two sources of non-determinism in a SLAM pipeline run.
+**M7-R05.** The same commit, drive and flags give ATE 1.21 m in one run and 1.24 m in the next. Where in a SLAM pipeline can that come from, and how would you find out which source it is?
 
 **M7-R06.** *(deep dive)* What problem does a data-versioning tool solve that git alone does not?
 
