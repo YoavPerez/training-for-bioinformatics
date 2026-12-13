@@ -8,6 +8,8 @@ Uses the provided reader in pipeline/python/slampipe/kitti.py.
 import argparse
 from pathlib import Path
 
+import numpy as np
+
 from slampipe import kitti
 
 
@@ -18,9 +20,15 @@ def summarize(drive_dir: Path) -> dict[str, float]:
     distance_m: distance travelled, from the OXTS forward velocity and OXTS timestamps.
     """
     drive = kitti.Drive(Path(drive_dir))
-    # TODO(m0): implement.
-    del drive
-    raise NotImplementedError("summarize")
+    lidar_t = drive.lidar_times()
+    ox_t = drive.oxts_times()
+    vf = drive.oxts().vf
+    distance = float(np.sum(0.5 * (vf[1:] + vf[:-1]) * np.diff(ox_t)))
+    return {
+        "n_scans": len(drive.scan_paths()),
+        "duration_s": float(lidar_t[-1] - lidar_t[0]),
+        "distance_m": distance,
+    }
 
 
 def main() -> None:
@@ -29,7 +37,18 @@ def main() -> None:
     parser.add_argument("--plot", type=Path, help="save a speed-over-time plot here")
     args = parser.parse_args()
     print(summarize(args.drive_dir))
-    # TODO(m0): if --plot is given, plot OXTS forward speed over time and save it.
+    if args.plot:
+        import matplotlib
+
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        drive = kitti.Drive(args.drive_dir)
+        t = drive.oxts_times()
+        plt.plot(t - t[0], drive.oxts().vf)
+        plt.xlabel("time [s]")
+        plt.ylabel("forward speed [m/s]")
+        plt.savefig(args.plot, dpi=120)
 
 
 if __name__ == "__main__":

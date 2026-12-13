@@ -1,4 +1,4 @@
-# Module 7 STARTER: complete every TODO. Run the pipeline over N prepared sequences in parallel and publish a metrics summary.
+# Module 7: run the pipeline over N prepared sequences in parallel and publish a metrics summary.
 # Sized by default for 4 trainees x 3 sequences (one workflow per trainee, parallelism 3).
 #
 # PVC layout (mounted at /data; paths below are relative to the PVC root, the team provides the PVC and its contents):
@@ -22,7 +22,7 @@ spec:
   arguments:
     parameters:
       - name: image
-        value: ghcr.io/example/slam-pipeline:0.1.0   # TODO(m7): your pushed runtime image, pinned tag, never :latest
+        value: ghcr.io/example/slam-pipeline:0.1.0   # pinned tag, never :latest
       - name: data-claim
         value: slam-data                             # PVC name; layout in the header
       - name: run-id
@@ -48,8 +48,9 @@ spec:
                   value: "{{item.drive}}"
                 - name: prep
                   value: "{{item.prep}}"
-            # TODO(m7): fan out over the `sequences` parameter (see the Argo "Loops" walk-through).
-        # TODO(m7): after all sequences finished, run the `summarize` step.
+            withParam: "{{workflow.parameters.sequences}}"
+        - - name: summarize
+            template: summarize
 
     - name: run-one
       inputs:
@@ -57,7 +58,8 @@ spec:
           - name: name
           - name: drive
           - name: prep
-      # TODO(m7): decide on a retry strategy.
+      retryStrategy:
+        limit: 1
       container:
         image: "{{workflow.parameters.image}}"
         command: [bash, -c]
@@ -68,15 +70,31 @@ spec:
             mkdir -p "$out"
             run_pipeline /data/{{inputs.parameters.drive}} /data/{{inputs.parameters.prep}} "$out" {{workflow.parameters.flags}}
             python -m slampipe.evaluation "$out/optimized.tum" /data/{{inputs.parameters.prep}}/gt.tum --out "$out/metrics.json"
-        # TODO(m7): set resource requests and limits from a measured run.
+        resources:
+          requests: {cpu: "2", memory: 4Gi}
+          limits: {cpu: "4", memory: 8Gi}
         volumeMounts:
           - name: data
             mountPath: /data
 
     - name: summarize
-      # TODO(m7): read every outputs/<run-id>/*/metrics.json, write summary.json next to them,
-      # print one line per sequence, and expose summary.json as an output artifact.
       container:
         image: "{{workflow.parameters.image}}"
         command: [python, -c]
-        args: ["print('TODO')"]
+        args:
+          - |
+            import json, pathlib
+            root = pathlib.Path("/data/outputs/{{workflow.parameters.run-id}}")
+            summary = {p.parent.name: json.loads(p.read_text()) for p in sorted(root.glob("*/metrics.json"))}
+            (root / "summary.json").write_text(json.dumps(summary, indent=2))
+            for name, m in summary.items():
+                print(f"{name:12s} ATE RMSE {m['ate']['rmse']:.3f} m  p95 {m['ate']['p95']:.3f} m")
+        volumeMounts:
+          - name: data
+            mountPath: /data
+      outputs:
+        artifacts:
+          - name: summary
+            path: /data/outputs/{{workflow.parameters.run-id}}/summary.json
+            archive:
+              none: {}

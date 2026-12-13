@@ -1,6 +1,5 @@
-# Module 7 STARTER: copy to .github/workflows/regression.yml once complete.
+# Module 7: copy to .github/workflows/regression.yml.
 # Runs the pipeline on the CI sample and fails the build when ATE regresses.
-# The dev image is the one ci.yml builds: ghcr.io/<owner, lowercase>/slam-onboarding-dev:<hash of infra/docker/**>.
 name: regression
 
 on:
@@ -28,7 +27,21 @@ jobs:
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
-      # TODO(m7): restore the cached sample (or download it), build, prepare the sample drive,
-      # run run_pipeline, evaluate with slampipe.evaluation into metrics.json, then run the gate:
-      #   python -m slampipe.gate metrics.json modules/m7_production/baseline.json --tolerance <x>
-      - run: echo "TODO regression gate" && exit 1
+      - uses: actions/cache@v4
+        with:
+          path: data/samples
+          key: kitti-sample-${{ hashFiles('data/download.py') }}
+      - run: python data/download.py --sample
+      - run: infra/ci/build.sh . build
+      - run: python -m slampipe.prepare data/samples/kitti/2011_09_26/2011_09_26_drive_0002_sync prep
+        env: {PYTHONPATH: pipeline/python}
+      - run: mkdir -p run && build/pipeline/apps/run_pipeline data/samples/kitti/2011_09_26/2011_09_26_drive_0002_sync prep run --imu
+      - run: python -m slampipe.evaluation run/optimized.tum prep/gt.tum --out metrics.json
+        env: {PYTHONPATH: pipeline/python}
+      # Tolerance = (max - min) / baseline over prepare seeds 0-4 (--imu, CI sample): RMSE 0.088-0.122 -> 0.28,
+      # p95 0.135-0.192 -> 0.30; larger of the two, rounded up.
+      - run: python -m slampipe.gate metrics.json modules/m7_production/baseline.json --tolerance 0.30
+        env: {PYTHONPATH: pipeline/python}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: regression-metrics, path: metrics.json}

@@ -3,8 +3,6 @@
 #include <atomic>
 #include <stdexcept>
 
-#include "cppf/not_implemented.hpp"
-
 namespace cppf {
 
 namespace {
@@ -28,24 +26,28 @@ void CountedFileCloser::operator()(std::FILE* f) const noexcept {
 
 int ScanFile::openCount() noexcept { return g_open_files.load(); }
 
-ScanFile::ScanFile(const std::string& path) : path_(path) {
-  // TODO(m0b): open the file with detail::openCounted and take ownership; throw if it fails.
-  throw NotImplemented("ScanFile::ScanFile");
+ScanFile::ScanFile(const std::string& path) : file_(detail::openCounted(path)), path_(path) {
+  if (!file_) throw std::runtime_error("cannot open " + path);
 }
 
-bool ScanFile::isOpen() const noexcept {
-  // TODO(m0b): implement.
-  return false;
-}
+bool ScanFile::isOpen() const noexcept { return static_cast<bool>(file_); }
 
 std::size_t ScanFile::numPoints() const {
-  // TODO(m0b): implement (hint: fseek/ftell, or std::filesystem::file_size on path_).
-  throw NotImplemented("ScanFile::numPoints");
+  if (!file_) throw std::logic_error("ScanFile is not open");
+  const long here = std::ftell(file_.get());
+  std::fseek(file_.get(), 0, SEEK_END);
+  const long bytes = std::ftell(file_.get());
+  std::fseek(file_.get(), here, SEEK_SET);
+  return static_cast<std::size_t>(bytes) / sizeof(PointXYZI);
 }
 
 std::vector<PointXYZI> ScanFile::readAll() {
-  // TODO(m0b): implement.
-  throw NotImplemented("ScanFile::readAll");
+  if (!file_) throw std::logic_error("ScanFile is not open");
+  std::vector<PointXYZI> points(numPoints());
+  std::fseek(file_.get(), 0, SEEK_SET);
+  const std::size_t n = std::fread(points.data(), sizeof(PointXYZI), points.size(), file_.get());
+  points.resize(n);
+  return points;
 }
 
 }  // namespace cppf

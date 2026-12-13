@@ -14,7 +14,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from mono_vo import match_features, read_tum, relative_pose
-from scipy.optimize import least_squares  # noqa: F401 (needed by the TODO in refine)
+from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
 from slampipe import kitti
@@ -31,16 +31,22 @@ def unpack(params: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 def ba_residuals(params: np.ndarray, K: np.ndarray, x1: np.ndarray, x2: np.ndarray) -> np.ndarray:
     """Reprojection residuals (4N,) of all points in both images: camera 1 at the origin, camera 2 at
     T_cam2_cam1 = [R | t] from `unpack`. Order: all x/y residuals of image 1, then those of image 2."""
-    # TODO(m4b): project X with P1 = K [I | 0] and P2 = K [R | t]; return the stacked pixel differences.
-    del params, K, x1, x2
-    raise NotImplementedError("ba_residuals")
+    R, t, X = unpack(params)
+    T2 = np.eye(4)
+    T2[:3, :3], T2[:3, 3] = R, t
+
+    def residual(P, x):
+        h = np.column_stack([X, np.ones(len(X))]) @ P.T
+        return (h[:, :2] / h[:, 2:3] - x).ravel()
+
+    return np.concatenate([residual(projection_matrix(K, np.eye(4)), x1), residual(projection_matrix(K, T2), x2)])
 
 
 def refine(K, x1, x2, R0, t0, X0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Bundle adjustment from an initial guess; returns refined (R, t, X)."""
-    # TODO(m4b): pack the initial guess, call least_squares on ba_residuals with a robust loss, unpack the result.
-    del K, x1, x2, R0, t0, X0
-    raise NotImplementedError("refine")
+    x0 = np.concatenate([Rotation.from_matrix(R0).as_rotvec(), t0 / np.linalg.norm(t0), X0.ravel()])
+    res = least_squares(ba_residuals, x0, args=(K, x1, x2), loss="huber", f_scale=1.0)
+    return unpack(res.x)
 
 
 def rms(K, R, t, X, x1, x2) -> float:

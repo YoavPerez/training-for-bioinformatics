@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from scipy.spatial import cKDTree
 from torch import nn
 
 HEIGHT_SCALE = 10.0  # [m] Scan Context bins hold heights of a few metres; divide by this so inputs are O(1)
@@ -55,17 +56,32 @@ def mine_triplets(
     positive: a different scan within pos_radius of the anchor; negative: a scan at least neg_radius away.
     Anchors without any positive or without any negative are never used. Distances are 3-D Euclidean [m].
     """
-    # TODO(m6b): the labels come from geometry, not from a person. scipy.spatial.cKDTree.query_ball_point
-    # finds the scans within a radius quickly.
-    del positions, n_triplets, pos_radius, neg_radius, rng
-    raise NotImplementedError("mine_triplets")
+    rng = np.random.default_rng() if rng is None else rng
+    tree = cKDTree(positions)
+    near = tree.query_ball_point(positions, pos_radius)
+    not_far = tree.query_ball_point(positions, neg_radius)
+    n = len(positions)
+    anchors = [i for i in range(n) if len(near[i]) > 1 and len(not_far[i]) < n]
+    if not anchors:
+        raise ValueError("no anchor has both a positive and a negative")
+    out = np.empty((n_triplets, 3), dtype=int)
+    for row in range(n_triplets):
+        a = anchors[rng.integers(len(anchors))]
+        positives = [j for j in near[a] if j != a]
+        excluded = set(not_far[a])
+        while True:
+            neg = int(rng.integers(n))
+            if neg not in excluded:
+                break
+        out[row] = (a, positives[rng.integers(len(positives))], neg)
+    return out
 
 
 def triplet_loss(anchor: torch.Tensor, positive: torch.Tensor, negative: torch.Tensor, margin: float = 0.5):
     """Mean over the batch of max(0, d(a, p) - d(a, n) + margin), with Euclidean (not squared) distances."""
-    # TODO(m6b): FaceNet, Section 3.1. Batches are (B, D) tensors; stay in torch so gradients flow.
-    del anchor, positive, negative, margin
-    raise NotImplementedError("triplet_loss")
+    d_ap = torch.linalg.vector_norm(anchor - positive, dim=1)
+    d_an = torch.linalg.vector_norm(anchor - negative, dim=1)
+    return torch.clamp(d_ap - d_an + margin, min=0.0).mean()
 
 
 class PlaceNet(nn.Module):
@@ -77,14 +93,25 @@ class PlaceNet(nn.Module):
 
     def __init__(self, num_rings: int = 20, embedding_dim: int = 64):
         super().__init__()
-        # TODO(m6b): design the layers. Which operations commute with a roll of the columns, and which one
-        # removes it? Write your argument in the PR; the test only checks the result.
-        del num_rings, embedding_dim
+
+        def block(c_in: int, c_out: int) -> nn.Sequential:
+            # Circular padding along sectors keeps the convolution equivariant to column rolls; no stride.
+            return nn.Sequential(
+                nn.Conv2d(c_in, c_out, 3, padding=1, padding_mode="circular"),
+                nn.BatchNorm2d(c_out),
+                nn.ReLU(),
+            )
+
+        # Max-pooling along rings only (kernel (2, 1)) halves the cost per block; sectors are never pooled or
+        # strided, so the roll equivariance survives.
+        ring_pool = nn.MaxPool2d((2, 1))
+        self.features = nn.Sequential(block(1, 16), ring_pool, block(16, 32), ring_pool, block(32, 64))
+        self.head = nn.Linear(64 * (num_rings // 4), embedding_dim)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # TODO(m6b): scale the input by HEIGHT_SCALE, apply your layers, return L2-normalized embeddings.
-        del x
-        raise NotImplementedError("PlaceNet.forward")
+        f = self.features(x.unsqueeze(1) / HEIGHT_SCALE)  # (B, 64, R / 4, S), equivariant to sector rolls
+        f = f.amax(dim=3)  # max over sectors: invariant to rolls
+        return nn.functional.normalize(self.head(f.flatten(1)), dim=1)
 
 
 def train_place_net(
@@ -101,9 +128,25 @@ def train_place_net(
 
     Deterministic for a given seed: seed numpy (triplet mining) and torch (initialization, batches).
     """
-    # TODO(m6b): fresh triplets every epoch, mini-batches, Adam. PyTorch "Learn the Basics", Optimization Loop.
-    del descriptors, positions, epochs, triplets_per_epoch, batch_size, lr, margin, seed
-    raise NotImplementedError("train_place_net")
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
+    model = PlaceNet(num_rings=descriptors.shape[1])
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+    x = torch.as_tensor(descriptors, dtype=torch.float32)
+    history = []
+    for _ in range(epochs):
+        model.train()
+        triplets = torch.as_tensor(mine_triplets(positions, triplets_per_epoch, rng=rng))
+        losses = []
+        for start in range(0, len(triplets), batch_size):
+            a, p, n = triplets[start : start + batch_size].T
+            loss = triplet_loss(model(x[a]), model(x[p]), model(x[n]), margin)
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+            losses.append(loss.item())
+        history.append(float(np.mean(losses)))
+    return model, history
 
 
 def retrieve_top1(embeddings: np.ndarray, exclude_recent: int = 300) -> np.ndarray:

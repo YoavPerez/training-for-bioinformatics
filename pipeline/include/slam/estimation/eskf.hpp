@@ -33,6 +33,10 @@ struct NominalState {
 // Error-state ordering (fixed, tests rely on it):
 //   [0:3) dp, [3:6) dv, [6:9) dtheta (local/right perturbation: R = R_nom * Exp(dtheta)),
 //   [9:12) d acc bias, [12:15) d gyro bias.
+//
+// Invariants (checked with assert at the end of the constructor, predict and updatePosition):
+//   - P is symmetric and positive semi-definite (both within 1e-9 relative to max |P_ij|);
+//   - q has unit norm (|q.norm() - 1| < 1e-9).
 class Eskf {
  public:
   static constexpr int kDim = 15;
@@ -55,6 +59,9 @@ class Eskf {
   Cov P_;
   ImuNoise noise_;
   Vec3 gravity_;
+
+  // Asserts the invariants listed above. Compiled out with NDEBUG.
+  void checkInvariants() const;
 };
 
 }  // namespace slam::estimation

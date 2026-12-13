@@ -15,23 +15,29 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from slampipe import kitti
-from slampipe.vision import projection_matrix, triangulate_dlt  # noqa: F401 (needed by the TODO in stereo_depth)
+from slampipe.vision import projection_matrix, triangulate_dlt
 
 
 def stereo_matches(img0: np.ndarray, img1: np.ndarray, max_dy: float = 1.5, ratio: float = 0.75):
     """ORB matches between the left (0) and right (1) image, ratio test, then the rectified-stereo check:
     the same row (|v0 - v1| <= max_dy) and positive disparity (u0 > u1). Returns (x0, x1) as (N, 2) arrays."""
-    # TODO(m4b): ORB (3000 features) + ratio test as in mono_vo, then keep only same-row matches with u0 > u1.
-    del img0, img1, max_dy, ratio
-    raise NotImplementedError("stereo_matches")
+    orb = cv2.ORB_create(nfeatures=3000)
+    k0, d0 = orb.detectAndCompute(img0, None)
+    k1, d1 = orb.detectAndCompute(img1, None)
+    pairs = cv2.BFMatcher(cv2.NORM_HAMMING).knnMatch(d0, d1, k=2)
+    good = [p[0] for p in pairs if len(p) == 2 and p[0].distance < ratio * p[1].distance]
+    x0 = np.array([k0[m.queryIdx].pt for m in good], dtype=float).reshape(-1, 2)
+    x1 = np.array([k1[m.trainIdx].pt for m in good], dtype=float).reshape(-1, 2)
+    keep = (np.abs(x0[:, 1] - x1[:, 1]) <= max_dy) & (x0[:, 0] > x1[:, 0])
+    return x0[keep], x1[keep]
 
 
 def stereo_depth(x0: np.ndarray, x1: np.ndarray, cam0: kitti.Camera, cam1: kitti.Camera) -> np.ndarray:
     """Depth (z in the camera 0 frame, metres) of each match, by DLT triangulation with P0 and P1."""
-    # TODO(m4b): build the two projection matrices with camera 0 as the reference frame (which transform do you
-    # need between the cameras, and from which calibration?), then triangulate_dlt.
-    del x0, x1, cam0, cam1
-    raise NotImplementedError("stereo_depth")
+    T_cam1_cam0 = cam1.T_cam_velo @ np.linalg.inv(cam0.T_cam_velo)
+    P0 = projection_matrix(cam0.K, np.eye(4))
+    P1 = projection_matrix(cam1.K, T_cam1_cam0)
+    return triangulate_dlt(P0, P1, x0, x1)[:, 2]
 
 
 def lidar_depth_at(uv: np.ndarray, scan: np.ndarray, cam0: kitti.Camera, radius: float = 2.0) -> np.ndarray:

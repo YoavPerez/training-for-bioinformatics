@@ -20,7 +20,7 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402, F401  (needed by the TODO in main)
+import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 from slampipe import learned  # noqa: E402
@@ -75,14 +75,73 @@ def main() -> None:
     test_desc, test_pos = load(*args.test)
     sc_matches = learned.load_sc_matches(args.test[0], len(test_desc))
     queries = revisit_queries(test_pos)
-    # TODO(m6b): for each seed: train a PlaceNet (on --train, or with --leaky on a random 80 % of the test drive's
-    # scans, evaluating only the queries among the other 20 %), embed the test drive, retrieve_top1 with
-    # EXCLUDE_RECENT, and classify every query with outcomes(). Write results.md with one row per seed (learned
-    # recall@1, Scan Context recall@1 on the same queries, number of queries, final training loss) and the mean
-    # and standard deviation over seeds. Without --leaky, also write outcomes.csv (query, outcome) and outcomes.png
-    # (the trajectory with every query coloured by its outcome) for the first seed.
-    del sc_matches, queries
-    raise NotImplementedError("place_recognition main")
+
+    rows, per_seed_outcomes = [], []
+    for seed in args.seeds:
+        if args.leaky:
+            rng = np.random.default_rng(seed)
+            train_idx = np.sort(rng.choice(len(test_desc), int(0.8 * len(test_desc)), replace=False))
+            held_out = np.setdiff1d(np.arange(len(test_desc)), train_idx)
+            model, history = learned.train_place_net(
+                test_desc[train_idx], test_pos[train_idx], epochs=args.epochs, seed=seed
+            )
+            seed_queries = np.intersect1d(queries, held_out)
+        else:
+            train_desc, train_pos = load(*args.train)
+            model, history = learned.train_place_net(train_desc, train_pos, epochs=args.epochs, seed=seed)
+            seed_queries = queries
+        matches = learned.retrieve_top1(learned.embed(model, test_desc), EXCLUDE_RECENT)
+        o = outcomes(matches, sc_matches, test_pos, seed_queries)
+        per_seed_outcomes.append(o)
+        learned_right, sc_right = np.isin(o, [0, 2]), np.isin(o, [0, 1])
+        rows.append((seed, float(np.mean(learned_right)), float(np.mean(sc_right)), len(o), history))
+
+    learned_recall = np.array([r[1] for r in rows])
+    sc_recall = np.array([r[2] for r in rows])
+    lines = [
+        f"Test drive: {args.test[1]}; "
+        + ("LEAKY random split of the test drive" if args.leaky else f"trained on {args.train[1]}"),
+        f"Queries with a real revisit: {len(queries)}; database excludes the last {EXCLUDE_RECENT} scans; "
+        f"correct within {RADIUS} m.",
+        "",
+        "| seed | learned recall@1 | Scan Context recall@1 (same queries) | queries | final training loss |",
+        "|---|---|---|---|---|",
+    ]
+    lines += [f"| {s} | {lr:.3f} | {sr:.3f} | {n} | {h[-1] if h else float('nan'):.4f} |" for s, lr, sr, n, h in rows]
+    std = learned_recall.std(ddof=1) if len(rows) > 1 else float("nan")
+    lines += [
+        "",
+        f"Learned: mean {learned_recall.mean():.3f} ± {std:.3f} (std over {len(rows)} seeds); "
+        f"Scan Context: {sc_recall.mean():.3f}",
+    ]
+    text = "\n".join(lines)
+    (args.out / "results.md").write_text(text + "\n")
+    print(text)
+
+    if not args.leaky:
+        o = per_seed_outcomes[0]
+        np.savetxt(
+            args.out / "outcomes.csv",
+            np.column_stack([queries, o]),
+            fmt="%d",
+            delimiter=",",
+            header="query,outcome (0 both right, 1 only Scan Context, 2 only learned, 3 both wrong)",
+            comments="",
+        )
+        fig, ax = plt.subplots(figsize=(7, 7))
+        ax.plot(test_pos[:, 0], test_pos[:, 1], color="0.8", lw=1)
+        labels = ["both right", "only Scan Context right", "only learned right", "both wrong"]
+        for value, (label, color) in enumerate(
+            zip(labels, ["tab:green", "tab:blue", "tab:orange", "tab:red"], strict=True)
+        ):
+            q = queries[o == value]
+            ax.scatter(test_pos[q, 0], test_pos[q, 1], s=10, color=color, label=f"{label} ({len(q)})")
+        ax.set_aspect("equal")
+        ax.set_xlabel("east [m]")
+        ax.set_ylabel("north [m]")
+        ax.set_title(f"Revisit queries, seed {rows[0][0]}")
+        ax.legend()
+        fig.savefig(args.out / "outcomes.png", dpi=150)
 
 
 if __name__ == "__main__":

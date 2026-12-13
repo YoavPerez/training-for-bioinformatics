@@ -1,5 +1,18 @@
-# Module 7 STARTER: runtime image for the pipeline (used by the Argo workflow).
-# TODO(m7): start from the pinned dev image (never :latest), copy the repository, build the C++ apps in
-# Release mode, put run_pipeline / eskf_run / icp_register on the PATH, install slampipe, and set a
-# non-root user. Keep the build reproducible (pinned base, pinned requirements, no network at runtime).
-FROM TODO
+# Runtime image for the pipeline (used by the Argo workflow).
+# Build: docker build -f infra/docker/pipeline.Dockerfile --build-arg DEV_IMAGE=<registry>/slam-onboarding-dev:<hash> -t <registry>/slam-pipeline:<version> .
+ARG DEV_IMAGE=ghcr.io/example/slam-onboarding-dev:pinned-hash
+FROM ${DEV_IMAGE}
+
+WORKDIR /opt/slam
+COPY CMakeLists.txt pyproject.toml ./
+COPY pipeline ./pipeline
+COPY modules ./modules
+RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    && cmake --build build --target run_pipeline eskf_run icp_register deskew_scan project_lidar scan_context_dump \
+    && cmake --install build --prefix /usr/local \
+    && pip install --no-cache-dir --no-deps . \
+    && rm -rf build
+
+RUN useradd --create-home slam
+USER slam
+WORKDIR /data

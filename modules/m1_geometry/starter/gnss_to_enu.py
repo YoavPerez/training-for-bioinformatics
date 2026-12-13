@@ -8,15 +8,13 @@ from pathlib import Path
 
 import numpy as np
 
-from slampipe import geodesy, kitti  # noqa: F401  (geodesy: your module 1 code)
+from slampipe import geodesy, kitti
 
 
 def drive_enu(drive_dir: Path) -> np.ndarray:
     """(N, 3) ENU positions of the OXTS fixes, origin at the first OXTS packet."""
-    drive = kitti.Drive(Path(drive_dir))
-    # TODO(m1): use your geodesy functions.
-    del drive
-    raise NotImplementedError("drive_enu")
+    ox = kitti.Drive(Path(drive_dir)).oxts()
+    return geodesy.wgs84_to_enu(ox.lat, ox.lon, ox.alt, ox.lat[0], ox.lon[0], ox.alt[0])
 
 
 def main() -> None:
@@ -25,8 +23,18 @@ def main() -> None:
     parser.add_argument("--plot", type=Path, required=True)
     args = parser.parse_args()
     enu = drive_enu(args.drive_dir)
-    # TODO(m1): plot east vs north with equal axis scaling, mark the start, label axes with units.
-    del enu
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.plot(enu[:, 0], enu[:, 1], ".-")
+    plt.plot(enu[0, 0], enu[0, 1], "go", label="start")
+    plt.axis("equal")
+    plt.xlabel("east [m]")
+    plt.ylabel("north [m]")
+    plt.legend()
+    plt.savefig(args.plot, dpi=120)
 
 
 if __name__ == "__main__":

@@ -26,9 +26,9 @@ def run_eskf(build_dir: Path, prep_dir: Path, out_csv: Path, outage: tuple[float
 
 def position_errors(estimate: np.ndarray, gt_tum: Path) -> np.ndarray:
     """(N, 3) position error of `estimate` rows against ground truth interpolated at their times."""
-    # TODO(m2): load gt.tum, interpolate ground-truth positions at the estimate times, subtract.
-    del estimate, gt_tum
-    raise NotImplementedError("position_errors")
+    gt = np.loadtxt(gt_tum)
+    ref = np.column_stack([np.interp(estimate[:, 0], gt[:, 0], gt[:, i]) for i in (1, 2, 3)])
+    return estimate[:, 1:4] - ref
 
 
 def main() -> None:
@@ -37,9 +37,28 @@ def main() -> None:
     parser.add_argument("--build-dir", type=Path, default=Path("build"))
     parser.add_argument("--outage", type=float, nargs=2, required=True)
     parser.add_argument("--plot", type=Path, required=True)
-    args = parser.parse_args()  # noqa: F841
-    # TODO(m2): run with and without the outage, plot horizontal error and its 3-sigma bound vs time,
-    # shade the outage window, and print the error growth over the outage.
+    args = parser.parse_args()
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    out = args.plot.with_suffix("")
+    fig, ax = plt.subplots()
+    for label, outage in [("no outage", None), ("outage", tuple(args.outage))]:
+        est = run_eskf(args.build_dir, args.prep_dir, Path(f"{out}_{label.replace(' ', '_')}.csv"), outage)
+        err = np.linalg.norm(position_errors(est, args.prep_dir / "gt.tum")[:, :2], axis=1)
+        sigma = np.sqrt(est[:, 4] ** 2 + est[:, 5] ** 2)
+        (line,) = ax.plot(est[:, 0], err, label=f"{label}: horizontal error")
+        ax.plot(est[:, 0], 3 * sigma, "--", color=line.get_color(), label=f"{label}: 3σ")
+        if outage:
+            inside = (est[:, 0] >= outage[0]) & (est[:, 0] <= outage[1])
+            print(f"error at outage start {err[inside][0]:.2f} m, end {err[inside][-1]:.2f} m")
+    ax.axvspan(*args.outage, alpha=0.15, color="grey")
+    ax.set_xlabel("time [s]")
+    ax.set_ylabel("horizontal error [m]")
+    ax.legend()
+    fig.savefig(args.plot, dpi=120)
 
 
 if __name__ == "__main__":

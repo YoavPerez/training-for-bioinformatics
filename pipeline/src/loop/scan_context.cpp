@@ -1,33 +1,55 @@
 #include "slam/loop/scan_context.hpp"
 
+#include <cmath>
+#include <limits>
+
 #include "slam/registration/normals.hpp"
 
 namespace slam::loop {
 
 Descriptor makeScanContext(const PointCloud& scan, const ScanContextConfig& config) {
-  // TODO(m6): polar binning of the scan; see the Scan Context paper for what each bin stores.
-  (void)scan;
-  (void)config;
-  throw NotImplemented("loop::makeScanContext");
+  Descriptor d = Descriptor::Zero(config.num_rings, config.num_sectors);
+  for (const auto& p : scan) {
+    const double r = std::hypot(p.x(), p.y());
+    if (r >= config.max_range || r < 1e-6) continue;
+    double theta = std::atan2(p.y(), p.x());
+    if (theta < 0.0) theta += 2.0 * M_PI;
+    const int ring =
+        std::min(config.num_rings - 1, static_cast<int>(r / config.max_range * config.num_rings));
+    const int sector = std::min(config.num_sectors - 1,
+                                static_cast<int>(theta / (2.0 * M_PI) * config.num_sectors));
+    d(ring, sector) = std::max(d(ring, sector), p.z() + config.sensor_height);
+  }
+  return d;
 }
 
 DescriptorMatch scanContextDistance(const Descriptor& a, const Descriptor& b) {
-  // TODO(m6): column-wise distance, minimized over all sector shifts.
-  (void)a;
-  (void)b;
-  throw NotImplemented("loop::scanContextDistance");
+  const int n = static_cast<int>(a.cols());
+  DescriptorMatch best{std::numeric_limits<double>::max(), 0};
+  for (int shift = 0; shift < n; ++shift) {
+    double sum = 0.0;
+    int valid = 0;
+    for (int c = 0; c < n; ++c) {
+      const auto ca = a.col(c);
+      const auto cb = b.col((c + shift) % n);
+      const double na = ca.norm(), nb = cb.norm();
+      if (na < 1e-9 || nb < 1e-9) continue;
+      sum += 1.0 - ca.dot(cb) / (na * nb);
+      ++valid;
+    }
+    const double dist = valid > 0 ? sum / valid : 1.0;
+    if (dist < best.distance) best = {dist, shift};
+  }
+  return best;
 }
 
 std::optional<Pose> verifyLoop(const PointCloud& source, const PointCloud& target,
                                const Pose& T_init, double max_rmse,
                                const registration::IcpConfig& config) {
-  // TODO(m6): reuse your module 4 ICP.
-  (void)source;
-  (void)target;
-  (void)T_init;
-  (void)max_rmse;
-  (void)config;
-  throw NotImplemented("loop::verifyLoop");
+  const auto normals = registration::estimateNormals(target);
+  const auto res = registration::icpPointToPlane(source, target, normals, T_init, config);
+  if (!res.converged || res.rmse > max_rmse) return std::nullopt;
+  return res.T_target_source;
 }
 
 std::optional<LoopCandidate> LoopDetector::queryAndAdd(int id, const PointCloud& scan) {

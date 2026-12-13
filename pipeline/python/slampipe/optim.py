@@ -22,5 +22,15 @@ def gauss_newton(
     tol: float = 1e-10,
 ) -> GaussNewtonResult:
     """Minimizes 0.5 * ||residual(x)||^2. Converged when the step norm drops below tol."""
-    # TODO(m2): implement.
-    raise NotImplementedError("gauss_newton")
+    x = np.asarray(x0, dtype=float).copy()
+    r = residual(x)
+    history = [0.5 * float(r @ r)]
+    for it in range(1, max_iterations + 1):
+        J = jacobian(x)
+        dx = np.linalg.solve(J.T @ J, -J.T @ r)
+        x = x + dx
+        r = residual(x)
+        history.append(0.5 * float(r @ r))
+        if np.linalg.norm(dx) < tol:
+            return GaussNewtonResult(x, True, it, history)
+    return GaussNewtonResult(x, False, max_iterations, history)

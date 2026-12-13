@@ -1,26 +1,22 @@
 #include "cppf/stats.hpp"
 
-#include "cppf/not_implemented.hpp"
+#include <stdexcept>
 
 namespace cppf {
 
 Eigen::Vector3d centroid(const Eigen::Ref<const Eigen::Matrix3Xd>& points) {
-  // TODO(m0b): implement without copying the input.
-  (void)points;
-  throw NotImplemented("centroid");
+  if (points.cols() == 0) throw std::invalid_argument("centroid of an empty set");
+  return points.rowwise().mean();
 }
 
 Eigen::Matrix3d covariance(const Eigen::Ref<const Eigen::Matrix3Xd>& points) {
-  // TODO(m0b): implement.
-  (void)points;
-  throw NotImplemented("covariance");
+  if (points.cols() < 2) throw std::invalid_argument("covariance needs at least 2 points");
+  const Eigen::Matrix3Xd centred = points.colwise() - centroid(points);
+  return centred * centred.transpose() / static_cast<double>(points.cols() - 1);
 }
 
 void transformInPlace(const Eigen::Isometry3d& T, Eigen::Ref<Eigen::Matrix3Xd> points) {
-  // TODO(m0b): implement.
-  (void)T;
-  (void)points;
-  throw NotImplemented("transformInPlace");
+  points = (T.linear() * points).colwise() + T.translation();
 }
 
 }  // namespace cppf

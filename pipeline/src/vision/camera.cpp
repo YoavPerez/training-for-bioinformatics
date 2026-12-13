@@ -13,31 +13,26 @@ bool PinholeCamera::inImage(const Vec2& uv) const {
 }
 
 std::optional<Vec2> project(const PinholeCamera& cam, const Vec3& p_cam, double min_depth) {
-  // TODO(m4b): perspective division, then intrinsics. Reject points with z < min_depth and pixels
-  // outside the image.
-  (void)cam;
-  (void)p_cam;
-  (void)min_depth;
-  throw NotImplemented("vision::project");
+  if (p_cam.z() < min_depth) return std::nullopt;
+  const Vec2 uv(cam.fx * p_cam.x() / p_cam.z() + cam.cx, cam.fy * p_cam.y() / p_cam.z() + cam.cy);
+  if (!cam.inImage(uv)) return std::nullopt;
+  return uv;
 }
 
 Vec3 unproject(const PinholeCamera& cam, const Vec2& uv, double depth) {
-  // TODO(m4b): the inverse of project for a known depth (z).
-  (void)cam;
-  (void)uv;
-  (void)depth;
-  throw NotImplemented("vision::unproject");
+  return Vec3((uv.x() - cam.cx) / cam.fx * depth, (uv.y() - cam.cy) / cam.fy * depth, depth);
 }
 
 std::vector<ProjectedPoint> projectCloud(const PinholeCamera& cam, const Pose& T_cam_lidar,
                                          const PointCloud& cloud_lidar, double min_depth) {
-  // TODO(m4b): transform each point with T_cam_lidar and keep those that project into the image.
-  // C++ focus: no allocation inside the loop (reserve once), and no copy of the input cloud.
-  (void)cam;
-  (void)T_cam_lidar;
-  (void)cloud_lidar;
-  (void)min_depth;
-  throw NotImplemented("vision::projectCloud");
+  std::vector<ProjectedPoint> out;
+  out.reserve(cloud_lidar.size());
+  for (std::size_t i = 0; i < cloud_lidar.size(); ++i) {
+    const Vec3 p_cam = T_cam_lidar * cloud_lidar[i];
+    if (const auto uv = project(cam, p_cam, min_depth))
+      out.push_back({*uv, p_cam.z(), static_cast<int>(i)});
+  }
+  return out;
 }
 
 }  // namespace slam::vision

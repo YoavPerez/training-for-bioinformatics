@@ -15,23 +15,28 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from slampipe import kitti
-from slampipe.vision import rotation_angle_deg  # noqa: F401 (needed by the TODO in main)
+from slampipe.vision import rotation_angle_deg
 
 
 def match_features(img1: np.ndarray, img2: np.ndarray, n_features: int = 2000, ratio: float = 0.75):
     """ORB keypoints in both images, brute-force Hamming matching with Lowe's ratio test.
     Returns (x1, x2): (N, 2) float arrays of matched pixel coordinates."""
-    # TODO(m4b): cv2.ORB_create, detectAndCompute, cv2.BFMatcher(cv2.NORM_HAMMING).knnMatch(k=2), ratio test.
-    del img1, img2, n_features, ratio
-    raise NotImplementedError("match_features")
+    orb = cv2.ORB_create(nfeatures=n_features)
+    k1, d1 = orb.detectAndCompute(img1, None)
+    k2, d2 = orb.detectAndCompute(img2, None)
+    pairs = cv2.BFMatcher(cv2.NORM_HAMMING).knnMatch(d1, d2, k=2)
+    good = [p[0] for p in pairs if len(p) == 2 and p[0].distance < ratio * p[1].distance]
+    x1 = np.array([k1[m.queryIdx].pt for m in good], dtype=float).reshape(-1, 2)
+    x2 = np.array([k2[m.trainIdx].pt for m in good], dtype=float).reshape(-1, 2)
+    return x1, x2
 
 
 def relative_pose(x1: np.ndarray, x2: np.ndarray, K: np.ndarray):
     """Essential matrix with RANSAC (prob 0.999, 1 px threshold) and cheirality check.
     Returns (R, t, inliers): T_cam2_cam1 = [R | t] with |t| = 1, and a boolean inlier mask over the matches."""
-    # TODO(m4b): cv2.findEssentialMat (RANSAC) and cv2.recoverPose; return the recoverPose inlier mask.
-    del x1, x2, K
-    raise NotImplementedError("relative_pose")
+    E, mask = cv2.findEssentialMat(x1, x2, K, method=cv2.RANSAC, prob=0.999, threshold=1.0)
+    _, R, t, mask = cv2.recoverPose(E, x1, x2, K, mask=mask)
+    return R, t.ravel(), mask.ravel() > 0
 
 
 def read_tum(path: Path) -> np.ndarray:
@@ -66,16 +71,35 @@ def main() -> None:
     images = [cv2.imread(str(p), cv2.IMREAD_GRAYSCALE) for p in drive.image_paths(0)]
     n = min(len(images), len(gt))
 
-    # TODO(m4b): for each consecutive pair (k, k+1) of the first n frames:
-    #   - match_features, relative_pose -> T_cam2_cam1 with |t| = 1;
-    #   - the ground-truth T_cam2_cam1 from T_world_cam_gt; rotation error (rotation_angle_deg of R_estᵀ R_gt) and
-    #     translation direction error (angle between t_est and t_gt) [deg];
-    #   - scale t with the ground-truth step length and chain the steps into T_world_cam (derive the chaining
-    #     rule from the frame names yourself; check it on two steps by hand before running the whole drive).
-    # Write steps.csv (k, matches, inliers, rot_err_deg, dir_err_deg) and vo.tum (IMU poses: T_world_cam @ T_cam_imu,
-    # times from gt.tum) to args.out, and print the median errors.
-    del images, n, T_world_cam_gt, T_cam_imu, cam, gt
-    raise NotImplementedError("mono_vo main")
+    T_world_cam = [T_world_cam_gt[0]]
+    rows = []
+    for k in range(n - 1):
+        x1, x2 = match_features(images[k], images[k + 1])
+        R, t, inl = relative_pose(x1, x2, cam.K)
+        T_gt = np.linalg.inv(T_world_cam_gt[k + 1]) @ T_world_cam_gt[k]  # T_cam2_cam1
+        rot_err = rotation_angle_deg(R.T @ T_gt[:3, :3])
+        dir_err = np.degrees(np.arccos(np.clip(t @ T_gt[:3, 3] / np.linalg.norm(T_gt[:3, 3]), -1.0, 1.0)))
+        step = np.eye(4)
+        step[:3, :3] = R
+        step[:3, 3] = t * np.linalg.norm(T_gt[:3, 3])
+        T_world_cam.append(T_world_cam[-1] @ np.linalg.inv(step))
+        rows.append((k, len(x1), int(inl.sum()), rot_err, dir_err))
+
+    errors = np.array(rows)
+    np.savetxt(
+        args.out / "steps.csv",
+        errors,
+        delimiter=",",
+        header="k,matches,inliers,rot_err_deg,dir_err_deg",
+        comments="",
+        fmt=["%d", "%d", "%d", "%.5f", "%.4f"],
+    )
+    write_tum(args.out / "vo.tum", gt[:n, 0], np.array(T_world_cam) @ T_cam_imu)
+    print(
+        f"median rotation error {np.median(errors[:, 3]):.4f} deg, "
+        f"median translation direction error {np.median(errors[:, 4]):.3f} deg, "
+        f"median inliers {np.median(errors[:, 2]):.0f} of {np.median(errors[:, 1]):.0f}"
+    )
 
 
 if __name__ == "__main__":

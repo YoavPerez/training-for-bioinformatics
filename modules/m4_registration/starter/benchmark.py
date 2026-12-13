@@ -80,9 +80,11 @@ def gt_relative(prep_dir: Path, i: int, j: int) -> np.ndarray:
     Use gt.tum (T_world_imu per OXTS packet; the sync data has one packet per frame) and
     T_imu_lidar.txt from the prepared directory. Name every transform per CONVENTIONS.md.
     """
-    # TODO(m4): implement.
-    del prep_dir, i, j
-    raise NotImplementedError("gt_relative")
+    _, T_world_imu = _tum_to_matrices(Path(prep_dir) / "gt.tum")
+    T_imu_lidar = np.loadtxt(Path(prep_dir) / "T_imu_lidar.txt")
+    T_world_lidar_i = T_world_imu[i] @ T_imu_lidar
+    T_world_lidar_j = T_world_imu[j] @ T_imu_lidar
+    return np.linalg.inv(T_world_lidar_i) @ T_world_lidar_j
 
 
 def initial_error_sweep(
@@ -94,9 +96,20 @@ def initial_error_sweep(
     yaw of (magnitude * 5) degrees, call register(init) -> 4x4 estimate, and count a success when the
     translation error is below success_m.
     """
-    # TODO(m4): implement.
-    del register, T_true, magnitudes_m, trials, success_m, seed
-    raise NotImplementedError("initial_error_sweep")
+    rng = np.random.default_rng(seed)
+    out = {}
+    for m in magnitudes_m:
+        ok = 0
+        for _ in range(trials):
+            a, s = rng.uniform(0, 2 * np.pi), rng.choice([-1.0, 1.0])
+            yaw = np.radians(s * 5.0 * m)
+            D = np.eye(4)
+            D[:2, :2] = [[np.cos(yaw), -np.sin(yaw)], [np.sin(yaw), np.cos(yaw)]]
+            D[:2, 3] = m * np.array([np.cos(a), np.sin(a)])
+            est = register(T_true @ D)
+            ok += pose_error(est, T_true)[0] < success_m
+        out[m] = ok / trials
+    return out
 
 
 def main() -> None:
@@ -105,10 +118,45 @@ def main() -> None:
     parser.add_argument("prep_dir", type=Path)
     parser.add_argument("--build-dir", type=Path, default=Path("build"))
     parser.add_argument("--out", type=Path, default=Path("outputs/m4"))
-    args = parser.parse_args()  # noqa: F841
-    # TODO(m4): for a set of consecutive pairs, run all available methods, tabulate translation and
-    # rotation errors (distributions, not single numbers) and runtimes; run the initial-error sweep
-    # on a few pairs and plot success rate vs initial error for each method. Save figures to --out.
+    args = parser.parse_args()
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    binary = args.build_dir / "pipeline/apps/icp_register"
+    scans = sorted((args.drive_dir / "velodyne_points/data").glob("*.bin"))
+    methods = {
+        "ours": lambda s, t, init: register_ours(binary, s, t, init),
+        "open3d": register_open3d,
+        "small_gicp": register_small_gicp,
+    }
+    rows = []
+    for k in range(0, len(scans) - 1, 5):
+        T_true = gt_relative(args.prep_dir, k, k + 1)
+        for name, fn in methods.items():
+            r = fn(scans[k + 1], scans[k], np.eye(4))
+            if r is not None:
+                rows.append((name, *pose_error(r["T"], T_true), r["runtime_ms"]))
+    for name in methods:
+        sel = np.array([r[1:] for r in rows if r[0] == name])
+        if len(sel):
+            print(
+                f"{name:10s} trans err median {np.median(sel[:, 0]):.3f} m, p90 {np.percentile(sel[:, 0], 90):.3f} m; "
+                f"rot err median {np.median(sel[:, 1]):.3f} deg; runtime median {np.median(sel[:, 2]):.0f} ms"
+            )
+    mags = [0.0, 0.5, 1.0, 2.0, 3.0, 4.0]
+    T_true = gt_relative(args.prep_dir, 10, 11)
+    for name, fn in methods.items():
+        if fn(scans[11], scans[10], np.eye(4)) is None:
+            continue
+        rates = initial_error_sweep(lambda init, fn=fn: fn(scans[11], scans[10], init)["T"], T_true, mags)
+        plt.plot(list(rates), list(rates.values()), "o-", label=name)
+    plt.xlabel("initial translation error [m] (yaw error = 5x deg)")
+    plt.ylabel("success rate")
+    plt.legend()
+    plt.savefig(args.out / "basin.png", dpi=120)
 
 
 if __name__ == "__main__":

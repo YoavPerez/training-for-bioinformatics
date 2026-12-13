@@ -8,11 +8,13 @@ The output records the mode as "ate": {"aligned": true|false, ...}.
 """
 
 import argparse
+import copy
 import json
 from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
+from evo.core import metrics, sync
 from evo.core.trajectory import PoseTrajectory3D
 from evo.tools import file_interface
 
@@ -27,16 +29,22 @@ def ate_errors(est: PoseTrajectory3D, ref: PoseTrajectory3D, align: bool = True,
 
     Must not modify the inputs.
     """
-    # TODO(m5): use evo (sync, alignment, metrics.APE).
-    raise NotImplementedError("ate_errors")
+    ref_s, est_s = sync.associate_trajectories(copy.deepcopy(ref), copy.deepcopy(est), max_diff)
+    if align:
+        est_s.align(ref_s, correct_scale=False)
+    ape = metrics.APE(metrics.PoseRelation.translation_part)
+    ape.process_data((ref_s, est_s))
+    return np.asarray(ape.error)
 
 
 def rpe_errors(
     est: PoseTrajectory3D, ref: PoseTrajectory3D, delta_m: float = 10.0, max_diff: float = 0.05
 ) -> np.ndarray:
     """Relative translation errors [m] over segments of delta_m metres of travelled distance."""
-    # TODO(m6): use evo (metrics.RPE).
-    raise NotImplementedError("rpe_errors")
+    ref_s, est_s = sync.associate_trajectories(copy.deepcopy(ref), copy.deepcopy(est), max_diff)
+    rpe = metrics.RPE(metrics.PoseRelation.translation_part, delta_m, metrics.Unit.meters, all_pairs=True)
+    rpe.process_data((ref_s, est_s))
+    return np.asarray(rpe.error)
 
 
 def bootstrap_ci(
@@ -47,8 +55,11 @@ def bootstrap_ci(
     seed: int = 0,
 ) -> tuple[float, float]:
     """Percentile bootstrap (1 - alpha) confidence interval of statistic(values)."""
-    # TODO(m5): implement.
-    raise NotImplementedError("bootstrap_ci")
+    values = np.asarray(values, dtype=float)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, values.size, size=(n_boot, values.size))
+    stats = np.array([statistic(values[row]) for row in idx])
+    return float(np.quantile(stats, alpha / 2.0)), float(np.quantile(stats, 1.0 - alpha / 2.0))
 
 
 def summarize(errors: np.ndarray) -> dict[str, float]:

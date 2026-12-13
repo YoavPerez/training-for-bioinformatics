@@ -30,10 +30,16 @@ def project(build_dir: Path, drive: Path, frame: int, out_csv: Path) -> np.ndarr
 def overlay(image: np.ndarray, uvd: np.ndarray, out_png: Path, max_depth: float = 40.0) -> None:
     """Draws the image in grey and the points (u, v) on top, coloured by depth (clipped at max_depth), with a
     colour bar in metres; saves to out_png."""
-    # TODO(m4b): image in grey, scatter of (u, v) coloured by min(depth, max_depth), colour bar in metres,
-    # axes limited to the image; save to out_png.
-    del image, uvd, out_png, max_depth
-    raise NotImplementedError("overlay")
+    fig, ax = plt.subplots(figsize=(14, 4.5))
+    ax.imshow(image, cmap="gray")
+    sc = ax.scatter(uvd[:, 0], uvd[:, 1], c=np.minimum(uvd[:, 2], max_depth), s=1, cmap="turbo", vmin=0)
+    fig.colorbar(sc, ax=ax, label="depth [m]", fraction=0.02)
+    ax.set_xlim(-0.5, image.shape[1] - 0.5)
+    ax.set_ylim(image.shape[0] - 0.5, -0.5)
+    ax.set_axis_off()
+    fig.tight_layout()
+    fig.savefig(out_png, dpi=150)
+    plt.close(fig)
 
 
 def main() -> None:

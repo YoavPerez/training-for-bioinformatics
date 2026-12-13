@@ -12,7 +12,8 @@ GNSS-on combinations are also run once per prep directory and summarized across 
 """
 
 import argparse
-import itertools  # noqa: F401
+import itertools
+import statistics
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -59,17 +60,36 @@ def run_many(build_dir: Path, tasks: list[tuple[Path, Path, Path, list[str]]], j
 def summarize_ablation(results: dict[tuple[bool, bool, bool], dict]) -> str:
     """Markdown table: one row per (gnss, loops, deskew) combination with ATE RMSE, median, p95 and the
     95 % CI of the mean, plus the difference to the all-on configuration."""
-    # TODO(m6): implement.
-    del results
-    raise NotImplementedError("summarize_ablation")
+    ref = results[(True, True, True)]["ate"]["rmse"]
+    lines = [
+        "| GNSS | loops | deskew | ATE RMSE [m] | median | p95 | mean 95% CI | Δ RMSE vs all-on |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for (g, lo, d), r in sorted(results.items(), reverse=True):
+        a = r["ate"]
+        lines.append(
+            f"| {'on' if g else 'off'} | {'on' if lo else 'off'} | {'on' if d else 'off'} | {a['rmse']:.3f} | "
+            f"{a['median']:.3f} | {a['p95']:.3f} | [{a['mean_ci95'][0]:.3f}, {a['mean_ci95'][1]:.3f}] | "
+            f"{a['rmse'] - ref:+.3f} |"
+        )
+    return "\n".join(lines)
 
 
 def summarize_seeds(rmse: dict[tuple[bool, bool, bool], list[float]]) -> str:
     """Markdown table across prepare seeds: one row per (gnss, loops, deskew) combination with the number of
     seeds, the ATE RMSE of each seed, their mean, sample standard deviation (ddof=1) and min-max."""
-    # TODO(m6): implement.
-    del rmse
-    raise NotImplementedError("summarize_seeds")
+    lines = [
+        "| GNSS | loops | deskew | seeds | ATE RMSE per seed [m] | mean ± std | min–max |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for (g, lo, d), values in sorted(rmse.items(), reverse=True):
+        std = statistics.stdev(values) if len(values) > 1 else float("nan")
+        lines.append(
+            f"| {'on' if g else 'off'} | {'on' if lo else 'off'} | {'on' if d else 'off'} | {len(values)} | "
+            f"{', '.join(f'{v:.3f}' for v in values)} | {statistics.mean(values):.3f} ± {std:.3f} | "
+            f"{min(values):.3f}–{max(values):.3f} |"
+        )
+    return "\n".join(lines)
 
 
 def split_drive_arg(items: list[Path]) -> tuple[Path, list[Path]]:
@@ -94,12 +114,39 @@ def main() -> None:
         help="DRIVE_DIR PREP_DIR [PREP_DIR ...]: a drive and one prep dir per prepare seed",
     )
     args = parser.parse_args()
-    drives = [split_drive_arg(items) for items in args.drive]  # noqa: F841
-    # TODO(m6): for each drive and each combination in itertools.product([True, False], repeat=3), run the
-    # pipeline with the first prep dir (collect all runs as tasks and start them with run_many(..., args.jobs)),
-    # evaluate optimized.tum against gt.tum (aligned, and unaligned with align=False), and print/save
-    # summarize_ablation per drive for both. Then run every GNSS-on combination with each further prep dir
-    # as well and print/save summarize_seeds (aligned and unaligned RMSE).
+    drives = [split_drive_arg(items) for items in args.drive]
+    from slampipe.evaluation import evaluate
+
+    def name(combo, seed_index=0):
+        base = "_".join(f"{k}{int(v)}" for k, v in zip(VARIANTS, combo, strict=True))
+        return base if seed_index == 0 else f"{base}_prep{seed_index}"
+
+    for drive, preps in drives:
+        results, absolute = {}, {}
+        seed_rmse = {}, {}  # aligned, unaligned: combo -> [rmse per prep dir]
+        runs = [
+            (combo, i, prep)
+            for combo in itertools.product([True, False], repeat=3)
+            for i, prep in enumerate(preps if combo[0] else preps[:1])
+        ]
+        tasks = [(drive, p, args.out / drive.name / name(c, i), variant_flags(*c)) for c, i, p in runs]
+        outs = run_many(args.build_dir, tasks, args.jobs)
+        for (combo, i, prep), out in zip(runs, outs, strict=True):
+            aligned = evaluate(out / "optimized.tum", prep / "gt.tum")
+            unaligned = evaluate(out / "optimized.tum", prep / "gt.tum", align=False)
+            if i == 0:
+                results[combo], absolute[combo] = aligned, unaligned
+            if combo[0]:
+                seed_rmse[0].setdefault(combo, []).append(aligned["ate"]["rmse"])
+                seed_rmse[1].setdefault(combo, []).append(unaligned["ate"]["rmse"])
+        text = (
+            f"### ATE after SE(3) alignment (first prep dir)\n{summarize_ablation(results)}\n\n"
+            f"### ATE without alignment (absolute ENU frame, first prep dir)\n{summarize_ablation(absolute)}\n\n"
+            f"### GNSS on, across {len(preps)} prepare seed(s), aligned\n{summarize_seeds(seed_rmse[0])}\n\n"
+            f"### GNSS on, across {len(preps)} prepare seed(s), unaligned\n{summarize_seeds(seed_rmse[1])}"
+        )
+        (args.out / drive.name / "ablation.md").write_text(text + "\n")
+        print(f"## {drive.name}\n{text}\n")
 
 
 if __name__ == "__main__":

@@ -21,8 +21,17 @@ def check(metrics: dict, baseline: dict, tolerance: float) -> list[str]:
     A metric regresses when it exceeds baseline * (1 + tolerance). A gated metric that is missing
     from `metrics` is also a failure.
     """
-    # TODO(m7): implement.
-    raise NotImplementedError("check")
+    failures = []
+    for section, name in GATED:
+        if name not in baseline.get(section, {}):
+            continue
+        limit = baseline[section][name] * (1.0 + tolerance)
+        value = metrics.get(section, {}).get(name)
+        if value is None:
+            failures.append(f"{section}.{name}: missing")
+        elif value > limit:
+            failures.append(f"{section}.{name}: {value:.4f} > {limit:.4f} (baseline {baseline[section][name]:.4f})")
+    return failures
 
 
 def main() -> int:
